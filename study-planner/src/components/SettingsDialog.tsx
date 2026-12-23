@@ -1,0 +1,155 @@
+import { useRef, useState } from 'react'
+import { replan } from '../domain/plan'
+import type { AppData } from '../domain/types'
+import { parseAppData } from '../domain/validate'
+import { applyTheme } from '../state/theme'
+import { clearAllData, updateData, useAppState } from '../state/store'
+import { loadTheme, saveTheme, type Theme } from '../storage/storage'
+import { ConfirmDialog, Dialog } from './Dialog'
+import { plural } from './format'
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'system', label: 'Match device' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
+
+function downloadPlan(data: AppData, today: string) {
+  const file = new Blob([JSON.stringify({ ...data, timer: null }, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `study-plan-${today}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function SettingsDialog({ onClose }: { onClose: () => void }) {
+  const { data, today } = useAppState()
+  const [theme, setTheme] = useState(loadTheme)
+  const [message, setMessage] = useState('')
+  const [imported, setImported] = useState<AppData | null>(null)
+  const [clearing, setClearing] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  async function readFile(file: File) {
+    let value: unknown
+    try {
+      value = JSON.parse(await file.text())
+    } catch {
+      setMessage("That file isn't JSON. Choose a file you exported from here. Your plan hasn't changed.")
+      return
+    }
+    const result = parseAppData(value)
+    if (!result.ok) {
+      setMessage(`That file can't be used: there's a problem with ${result.error}. Your plan hasn't changed.`)
+    } else if (data.subjects.length || data.log.length) {
+      setImported(result.data)
+    } else {
+      applyImport(result.data)
+    }
+  }
+
+  function applyImport(next: AppData) {
+    updateData((_, day) => replan({ ...next, timer: null }, day))
+    setMessage(`Imported a plan with ${plural(next.subjects.length, 'subject')}.`)
+  }
+
+  return (
+    <Dialog title="Settings" onClose={onClose}>
+      <fieldset className="mt-5">
+        <legend className="label">Appearance</legend>
+        <div className="flex flex-wrap gap-x-5">
+          {THEMES.map(({ value, label }) => (
+            <label key={value} className="flex min-h-11 items-center gap-2">
+              <input
+                type="radio"
+                name="theme"
+                className="size-5 accent-ink"
+                checked={theme === value}
+                onChange={() => {
+                  setTheme(value)
+                  saveTheme(value)
+                  applyTheme(value)
+                }}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <h3 className="mt-5 text-lg">Your data</h3>
+      <p className="mt-1 text-soft">
+        Your plan is saved only in this browser. Export a copy to keep it safe or move it to another device.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            downloadPlan(data, today)
+            setMessage('Your plan has been exported.')
+          }}
+        >
+          Export plan
+        </button>
+        <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
+          Import plan
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          aria-label="Plan file to import"
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) void readFile(file)
+          }}
+        />
+      </div>
+      <p role="status" className="mt-3 font-semibold empty:hidden">
+        {message}
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <button type="button" className="btn-text -ml-2" onClick={() => setClearing(true)}>
+          Clear all data
+        </button>
+        <button type="button" className="btn btn-main" onClick={onClose}>
+          Done
+        </button>
+      </div>
+
+      {imported && (
+        <ConfirmDialog
+          title="Replace your current plan?"
+          confirmLabel="Replace plan"
+          onConfirm={() => applyImport(imported)}
+          onClose={() => setImported(null)}
+        >
+          The imported file has {plural(imported.subjects.length, 'subject')}. It will replace everything saved in this
+          browser, including your study history.
+        </ConfirmDialog>
+      )}
+      {clearing && (
+        <ConfirmDialog
+          title="Clear all data?"
+          confirmLabel="Clear everything"
+          onConfirm={() => {
+            void clearAllData()
+            setTheme('system')
+            applyTheme('system')
+            setMessage('All data has been cleared.')
+          }}
+          onClose={() => setClearing(false)}
+        >
+          This removes your subjects, schedule, study history and settings from this browser. It can't be undone, so
+          export a copy first if you might want it back.
+        </ConfirmDialog>
+      )}
+    </Dialog>
+  )
+}

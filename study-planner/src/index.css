@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/* Every colour is defined once here, as light-dark(light, dark). */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f5f6f8, #15181d);
+  --card: light-dark(#ffffff, #1e2229);
+  --ink: light-dark(#1b1f27, #eceef2);
+  --soft: light-dark(#515966, #aeb5c1);
+  --line: light-dark(#d9dde3, #353b46);
+  --field: light-dark(#7b8390, #7d8696);
+  --mark: light-dark(#ffd02e, #ffd02e);
+  --mark-soft: light-dark(#fff3c4, #3d3517);
+  --on-mark: #1b1f27;
+  --ring: light-dark(#1b1f27, #ffd02e);
+
+  --s-blue: light-dark(#2f6fd6, #74a5f5);
+  --s-green: light-dark(#3b8238, #7cc479);
+  --s-orange: light-dark(#c05a12, #f0995a);
+  --s-pink: light-dark(#c43d85, #f08abc);
+  --s-purple: light-dark(#7a52c7, #b59af0);
+  --s-teal: light-dark(#0f7f85, #57c3c8);
+  --s-red: light-dark(#c23b3b, #f28b8b);
+  --s-grey: light-dark(#626b79, #a5adba);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-on-mark: var(--on-mark);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-page font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display leading-tight font-bold text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  main:focus-visible,
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+  button:not(:disabled),
+  select,
+  label:has(input[type='radio']) {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(10 12 16 / 0.55);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-ink bg-card px-4 py-1.5 text-center font-semibold text-ink;
+  }
+  .btn:hover:not(:disabled) {
+    @apply bg-mark-soft;
+  }
+  .btn-main {
+    @apply border-on-mark bg-mark text-on-mark;
+  }
+  .btn-main:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--mark), white 35%);
+  }
+  .btn-text {
+    @apply inline-flex min-h-11 items-center rounded-lg px-2 font-semibold underline decoration-line decoration-2 underline-offset-4;
+  }
+  .btn-text:hover {
+    @apply decoration-mark;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-lg border border-field bg-card px-3 text-ink;
+  }
+  .label {
+    @apply mb-1 block text-base font-semibold;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-card;
+  }
+  .link {
+    @apply font-semibold underline decoration-mark decoration-[3px] underline-offset-4 hover:bg-mark-soft;
+  }
+  /* The one flourish: a highlighter stroke through a word. */
+  .highlight {
+    background: linear-gradient(
+      178deg,
+      transparent 18%,
+      var(--mark) 19%,
+      var(--mark) 88%,
+      transparent 89%
+    );
+    color: var(--on-mark);
+    border-radius: 0.3em 0.1em 0.25em 0.1em;
+    padding: 0 0.14em;
+    margin: 0 -0.06em;
+    box-decoration-break: clone;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: background-color 120ms;
+  }
+}
