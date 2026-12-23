@@ -12,6 +12,7 @@ import {
   type Strength,
   type Subject,
   type TimerState,
+  type Todo,
   type Topic,
 } from './types'
 
@@ -80,6 +81,11 @@ function parseLogEntry(v: unknown): LogEntry {
   }
 }
 
+function parseTodo(v: unknown): Todo {
+  const t = object(v, 'a to-do')
+  return { id: text(t.id, 'a to-do id'), text: text(t.text, 'a to-do'), done: t.done === true }
+}
+
 function parseTimer(v: unknown): TimerState | null {
   if (v === null || v === undefined) return null
   const t = object(v, 'the timer')
@@ -117,6 +123,8 @@ export function parseAppData(value: unknown): ParseResult {
           .map(parseSession)
           .filter((s) => topicIds.has(s.topicId)),
         log: list(raw.log, 'the study history').map(parseLogEntry),
+        // Plans saved before the to-do list existed don't have one.
+        todos: list(raw.todos ?? [], 'the to-do list').map(parseTodo),
         timer: timer && topicIds.has(timer.session.topicId) ? timer : null,
       },
     }

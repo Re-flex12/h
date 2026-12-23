@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { replan } from '../domain/plan'
+import { hasContent, replan } from '../domain/plan'
 import type { AppData } from '../domain/types'
 import { parseAppData } from '../domain/validate'
+import { useAccount } from '../state/account'
 import { applyTheme } from '../state/theme'
 import { clearAllData, updateData, useAppState } from '../state/store'
 import { loadTheme, saveTheme, type Theme } from '../storage/storage'
@@ -26,6 +27,7 @@ function downloadPlan(data: AppData, today: string) {
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { data, today } = useAppState()
+  const loggedIn = useAccount().status === 'user'
   const [theme, setTheme] = useState(loadTheme)
   const [message, setMessage] = useState('')
   const [imported, setImported] = useState<AppData | null>(null)
@@ -43,12 +45,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     const result = parseAppData(value)
     if (!result.ok) {
       setMessage(`That file can't be used: there's a problem with ${result.error}. Your plan hasn't changed.`)
-    } else if (data.subjects.length || data.log.length) {
+    } else if (hasContent(data)) {
       setImported(result.data)
     } else {
       applyImport(result.data)
     }
   }
+
+  const where = loggedIn ? 'this browser and your account' : 'this browser'
 
   function applyImport(next: AppData) {
     updateData((_, day) => replan({ ...next, timer: null }, day))
@@ -81,7 +85,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
       <h3 className="mt-5 text-lg">Your data</h3>
       <p className="mt-1 text-soft">
-        Your plan is saved only in this browser. Export a copy to keep it safe or move it to another device.
+        {loggedIn
+          ? 'Your plan is saved to your account and to this browser. You can also export your own copy.'
+          : 'Your plan is saved only in this browser. Create an account or export a copy to use it on another device.'}
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <button
@@ -130,8 +136,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onConfirm={() => applyImport(imported)}
           onClose={() => setImported(null)}
         >
-          The imported file has {plural(imported.subjects.length, 'subject')}. It will replace everything saved in this
-          browser, including your study history.
+          The imported file has {plural(imported.subjects.length, 'subject')}. It will replace everything saved in{' '}
+          {where}, including your study history.
         </ConfirmDialog>
       )}
       {clearing && (
@@ -146,8 +152,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           }}
           onClose={() => setClearing(false)}
         >
-          This removes your subjects, schedule, study history and settings from this browser. It can't be undone, so
-          export a copy first if you might want it back.
+          This removes your subjects, schedule, to-do list, study history and settings from {where}. It can't be undone,
+          so export a copy first if you might want it back.
         </ConfirmDialog>
       )}
     </Dialog>

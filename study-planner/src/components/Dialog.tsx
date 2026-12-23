@@ -1,7 +1,14 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
+interface DialogProps {
+  title: string
+  /** Leave out for a question that has to be answered: Escape then does nothing. */
+  onClose?: () => void
+  children: ReactNode
+}
+
 /** A native modal dialog: focus trapping, Escape and focus return come from the browser. */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -20,7 +27,13 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
         // A file picker inside the dialog also fires "cancel".
         if (event.target !== ref.current) return
         event.preventDefault()
-        onClose()
+        onClose?.()
+      }}
+      onClose={(event) => {
+        // Browsers can force a dialog shut on a second Escape, so catch up with them.
+        if (event.target !== ref.current || ref.current.open) return
+        if (onClose) onClose()
+        else ref.current.showModal()
       }}
       className="m-auto max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-line bg-card p-5 text-ink sm:p-6"
     >

@@ -100,7 +100,7 @@ export function rollForward(data: AppData, today: LocalDate): RollForward {
 export function finishSession(
   data: AppData,
   session: PlannedSession,
-  result: { outcome: Outcome; minutes: number; date: LocalDate },
+  result: { outcome: Outcome; minutes: number; date: LocalDate; id?: string },
   today: LocalDate,
 ): AppData {
   // Sessions on one topic are interchangeable, so fall back to the topic if the plan was rebuilt meanwhile.
@@ -114,7 +114,7 @@ export function finishSession(
     log: [
       ...data.log,
       {
-        id: `log-${data.log.length + 1}-${session.id}`,
+        id: result.id ?? `log-${data.log.length + 1}-${session.id}`,
         subjectId: session.subjectId,
         topicId: session.topicId,
         date: result.date,
@@ -125,6 +125,22 @@ export function finishSession(
     ],
   }
   return result.outcome === 'got-it' ? next : replan(next, today, true)
+}
+
+/** Whether there is anything in the plan worth keeping. */
+export const hasContent = (data: AppData) =>
+  data.subjects.length > 0 || data.todos.length > 0 || data.log.length > 0
+
+/**
+ * Combines two copies that were edited on different devices. The newer copy
+ * wins, but study history from both is kept so no studied time is lost.
+ */
+export function mergePlans(newer: AppData, older: AppData, today: LocalDate): AppData {
+  const known = new Set(newer.log.map((e) => e.id))
+  const extra = older.log.filter((e) => !known.has(e.id))
+  if (extra.length === 0) return newer
+  const log = [...newer.log, ...extra].sort((a, b) => a.date.localeCompare(b.date))
+  return replan({ ...newer, log }, today)
 }
 
 export function studyStats(data: AppData) {

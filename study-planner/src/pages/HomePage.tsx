@@ -1,7 +1,9 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { SubjectName } from '../components/SubjectName'
 import { usePageTitle } from '../components/usePageTitle'
+import { hasContent } from '../domain/plan'
 import type { Colour } from '../domain/types'
+import { useAccount } from '../state/account'
 import { useAppState } from '../state/store'
 
 const STEPS = [
@@ -19,7 +21,9 @@ const EXAMPLE: { colour: Colour; subject: string; topic: string }[] = [
 export function HomePage() {
   usePageTitle()
   const { data } = useAppState()
-  const hasPlan = data.subjects.length > 0
+  const { status } = useAccount()
+  // Anyone already using the planner goes straight to their dashboard.
+  if (hasContent(data) || status === 'user') return <Navigate to="/dashboard" replace />
 
   return (
     <>
@@ -33,15 +37,14 @@ export function HomePage() {
             day.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/planner" className={`btn px-6 text-lg ${hasPlan ? '' : 'btn-main'}`}>
+            <Link to="/planner" className="btn btn-main px-6 text-lg">
               Plan my studying
             </Link>
-            {hasPlan && (
-              <Link to="/today" className="btn btn-main order-first px-6 text-lg">
-                Go to Today
-              </Link>
-            )}
+            <Link to="/signup" className="btn px-6 text-lg">
+              Create an account
+            </Link>
           </div>
+          <p className="mt-3 text-soft">You can start without an account and add one later.</p>
         </div>
 
         <figure className="mx-auto w-full max-w-sm lg:max-w-none">

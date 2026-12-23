@@ -45,6 +45,13 @@ export interface LogEntry {
   outcome: Outcome
 }
 
+/** A job on the student's own to-do list, separate from planned sessions. */
+export interface Todo {
+  id: string
+  text: string
+  done: boolean
+}
+
 export interface TimerState {
   session: PlannedSession
   durationMs: number
@@ -62,6 +69,7 @@ export interface AppData {
   sessions: PlannedSession[]
   log: LogEntry[]
   timer: TimerState | null
+  todos: Todo[]
 }
 
 export const DEFAULT_SESSION_MINUTES = 25
@@ -79,5 +87,6 @@ export function emptyData(): AppData {
     sessions: [],
     log: [],
     timer: null,
+    todos: [],
   }
 }

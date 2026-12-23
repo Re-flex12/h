@@ -1,9 +1,10 @@
-import { parseAppData } from '../domain/validate'
+import { DEFAULT_CLOCK, parseClock, type ClockState } from '../domain/clock'
 import type { AppData } from '../domain/types'
+import { parseAppData } from '../domain/validate'
 
-// The only module that touches localStorage. To move to a database, write
-// another PlanStorage and swap the `planStorage` export: the plan calls are
-// already asynchronous, so nothing else needs to change.
+// The only module that touches localStorage. The plan always lives here, so the
+// app works offline and without an account. When someone is logged in,
+// state/account.ts also syncs it through storage/remote.ts.
 
 export type LoadResult =
   | { status: 'empty' }
@@ -21,7 +22,9 @@ export interface PlanStorage {
 
 const PLAN_KEY = 'study-planner:plan'
 const DAMAGED_KEY = 'study-planner:plan-damaged'
+const SYNC_KEY = 'study-planner:sync'
 const THEME_KEY = 'study-planner:theme'
+const CLOCK_KEY = 'study-planner:clock'
 
 export const planStorage: PlanStorage = {
   async load() {
@@ -40,7 +43,7 @@ export const planStorage: PlanStorage = {
     localStorage.setItem(PLAN_KEY, JSON.stringify(data))
   },
   async clear() {
-    for (const key of [PLAN_KEY, DAMAGED_KEY, THEME_KEY]) localStorage.removeItem(key)
+    for (const key of [PLAN_KEY, DAMAGED_KEY]) localStorage.removeItem(key)
   },
   onExternalChange(callback) {
     const listener = (event: StorageEvent) => {
@@ -49,6 +52,34 @@ export const planStorage: PlanStorage = {
     window.addEventListener('storage', listener)
     return () => window.removeEventListener('storage', listener)
   },
+}
+
+/** How this browser's copy relates to the one in the account. */
+export interface SyncInfo {
+  userId: string
+  /** The account's revision this copy is based on; 0 if never uploaded. */
+  revision: number
+  /** Whether there are edits the account doesn't have yet. */
+  dirty: boolean
+  editedAt: number
+}
+
+export function loadSyncInfo(): SyncInfo | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(SYNC_KEY) ?? 'null') as SyncInfo | null
+    return value && typeof value.userId === 'string' && Number.isInteger(value.revision) ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function saveSyncInfo(info: SyncInfo | null): void {
+  try {
+    if (info) localStorage.setItem(SYNC_KEY, JSON.stringify(info))
+    else localStorage.removeItem(SYNC_KEY)
+  } catch {
+    // Without storage, the plan itself can't be saved either, and the app says so.
+  }
 }
 
 // Theme is a preference of this device, not part of the plan, and is read
@@ -71,4 +102,25 @@ export function saveTheme(theme: Theme): void {
   } catch {
     // The theme still applies until the page is closed.
   }
+}
+
+/** The timer page belongs to this device, so it isn't part of the plan either. */
+export function loadClock(): ClockState {
+  try {
+    return parseClock(JSON.parse(localStorage.getItem(CLOCK_KEY) ?? 'null'))
+  } catch {
+    return DEFAULT_CLOCK
+  }
+}
+
+export function saveClock(state: ClockState): void {
+  try {
+    localStorage.setItem(CLOCK_KEY, JSON.stringify(state))
+  } catch {
+    // The timer still works until the page is closed.
+  }
+}
+
+export function clearDevicePreferences(): void {
+  for (const key of [THEME_KEY, CLOCK_KEY]) localStorage.removeItem(key)
 }

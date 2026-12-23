@@ -46,7 +46,7 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
   }
 
   return (
-    <article ref={card} aria-label={subject.name} tabIndex={-1} className="card p-4 sm:p-5">
+    <article id={`subject-${subject.id}`} ref={card} aria-label={subject.name} tabIndex={-1} className="card p-4 sm:p-5">
       {editing === 'subject' ? (
         <SubjectForm
           today={today}

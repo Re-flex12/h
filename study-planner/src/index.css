@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/newsreader/wght-italic.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next';
 
 /* Every colour is defined once here, as light-dark(light, dark). */
@@ -34,6 +35,7 @@
 
 @theme inline {
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-quote: 'Newsreader Variable', Georgia, serif;
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --color-page: var(--page);
   --color-card: var(--card);

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { toLocalDate } from '../domain/dates'
 import { rollForward, type RollForward } from '../domain/plan'
 import { emptyData, type AppData, type LocalDate } from '../domain/types'
-import { planStorage } from '../storage/storage'
+import { clearDevicePreferences, loadSyncInfo, planStorage, saveSyncInfo } from '../storage/storage'
 
 export interface AppState {
   ready: boolean
@@ -21,6 +21,7 @@ let state: AppState = {
   problem: null,
 }
 const listeners = new Set<() => void>()
+let afterEdit: () => void = () => {}
 
 function set(changes: Partial<AppState>) {
   state = { ...state, ...changes }
@@ -35,21 +36,20 @@ function persist(work: Promise<void>) {
 }
 
 /** Shows `data` as of the current day, moving missed sessions forward first. */
-function adopt(data: AppData) {
+function adopt(data: AppData, alwaysSave = false) {
   const today = toLocalDate()
   const { data: next, ...rolled } = rollForward(data, today)
-  if (next === data) {
-    set({ ready: true, data, today })
-  } else {
-    set({ ready: true, data: next, today, rolled })
-    persist(planStorage.save(next))
-  }
+  const changed = next !== data
+  set({ ready: true, data: next, today, ...(changed && { rolled }) })
+  if (changed || alwaysSave) persist(planStorage.save(next))
 }
 
-async function load() {
+async function load(isFirst = false) {
   try {
     const result = await planStorage.load()
     if (result.status === 'damaged') set({ problem: 'damaged' })
+    // This browser lost its copy, so treat it as new and download the account's plan again.
+    if (isFirst && result.status !== 'ok') saveSyncInfo(null)
     adopt(result.status === 'ok' ? result.data : emptyData())
   } catch {
     set({ ready: true, problem: 'load-failed' })
@@ -62,24 +62,46 @@ function checkDate() {
 
 /** Loads the plan and keeps it current. Call once at startup. */
 export function initStore() {
-  void load()
+  const loaded = load(true)
   planStorage.onExternalChange(() => void load())
   document.addEventListener('visibilitychange', checkDate)
   window.addEventListener('focus', checkDate)
   setInterval(checkDate, 30_000)
+  return loaded
 }
+
+export const getData = () => state.data
+
+/** Runs after every change the student makes, but not when a copy arrives from the account. */
+export function onEdit(callback: () => void) {
+  afterEdit = callback
+}
+
+/** Swaps in a copy from the account. */
+export const replaceData = (data: AppData) => adopt(data, true)
 
 export function updateData(change: (data: AppData, today: LocalDate) => AppData) {
   checkDate()
   const data = change(state.data, state.today)
   set({ data })
   persist(planStorage.save(data))
+  afterEdit()
 }
 
-export async function clearAllData() {
+/** Empties this browser's copy without touching the account. */
+export async function forgetLocalPlan() {
   set({ data: emptyData(), rolled: null, problem: null })
+  await planStorage.clear()
+}
+
+/** Clears everything. For someone logged in, the empty plan then syncs to their account. */
+export async function clearAllData() {
   try {
-    await planStorage.clear()
+    await forgetLocalPlan()
+    clearDevicePreferences()
+    // Logged in: keep an empty plan on record, so that is what gets synced.
+    if (loadSyncInfo()) await planStorage.save(state.data)
+    afterEdit()
   } catch {
     set({ problem: 'save-failed' })
   }

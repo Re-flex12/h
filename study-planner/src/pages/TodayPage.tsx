@@ -45,7 +45,7 @@ export function TodayPage() {
   const doneToday = data.log.filter((e) => e.date === today)
 
   function finish(session: PlannedSession, topicName: string, answer: SessionResult) {
-    const after = finishSession(data, session, answer, today)
+    const after = finishSession(data, session, { ...answer, id: crypto.randomUUID() }, today)
     const next = after.sessions.filter((s) => s.topicId === session.topicId).map((s) => s.date).sort()[0]
     const when = next === undefined ? null : relativeDay(next, today)
     const day = when === 'Today' || when === 'Tomorrow' ? when.toLowerCase() : when && `on ${when}`

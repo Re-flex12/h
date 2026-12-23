@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { nextColour } from '../components/colours'
 import { PlanNotices } from '../components/PlanNotices'
 import { Schedule } from '../components/Schedule'
 import { StudyTime } from '../components/StudyTime'
@@ -7,7 +8,6 @@ import { SubjectCard } from '../components/SubjectCard'
 import { SubjectForm } from '../components/SubjectForm'
 import { usePageTitle } from '../components/usePageTitle'
 import { replan } from '../domain/plan'
-import { COLOURS } from '../domain/types'
 import { updateData, useAppState } from '../state/store'
 
 export function PlannerPage() {
@@ -30,10 +30,7 @@ export function PlannerPage() {
     <SubjectForm
       key={data.subjects.length}
       today={today}
-      suggestedColour={
-        COLOURS.find((c) => !data.subjects.some((s) => s.colour === c)) ??
-        COLOURS[data.subjects.length % COLOURS.length]
-      }
+      suggestedColour={nextColour(data.subjects)}
       onCancel={isEmpty ? undefined : () => setAdding(false)}
       onSave={(fields) => {
         const id = crypto.randomUUID()
@@ -48,7 +45,7 @@ export function PlannerPage() {
     <>
       <h1 className="text-4xl">Planner</h1>
       <p className="mt-2 mb-6 max-w-2xl text-soft">
-        Your schedule updates as you type, and everything is saved automatically.
+        Your schedule updates as you go, and everything is saved automatically.
       </p>
       <PlanNotices />
 

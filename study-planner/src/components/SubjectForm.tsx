@@ -8,11 +8,13 @@ interface Props {
   today: LocalDate
   initial?: SubjectFields
   suggestedColour?: Colour
+  nameLabel?: string
+  submitLabel?: string
   onSave: (fields: SubjectFields) => void
   onCancel?: () => void
 }
 
-export function SubjectForm({ today, initial, suggestedColour = 'blue', onSave, onCancel }: Props) {
+export function SubjectForm({ today, initial, suggestedColour = 'blue', nameLabel = 'Subject name', submitLabel = 'Add subject', onSave, onCancel }: Props) {
   const id = useId()
   const [name, setName] = useState(initial?.name ?? '')
   const [colour, setColour] = useState<Colour>(initial?.colour ?? suggestedColour)
@@ -22,7 +24,7 @@ export function SubjectForm({ today, initial, suggestedColour = 'blue', onSave, 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const next: typeof errors = {}
-    if (!name.trim()) next.name = 'Enter a subject name.'
+    if (!name.trim()) next.name = 'Enter a name.'
     if (!isLocalDate(examDate)) next.date = 'Choose the exam or deadline date.'
     // A date that has already passed may stay when only the name or colour is being edited.
     else if (examDate <= today && examDate !== initial?.examDate) {
@@ -40,7 +42,7 @@ export function SubjectForm({ today, initial, suggestedColour = 'blue', onSave, 
     <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
       <div>
         <label className="label" htmlFor={`${id}-name`}>
-          Subject name
+          {nameLabel}
         </label>
         <input
           id={`${id}-name`}
@@ -109,7 +111,7 @@ export function SubjectForm({ today, initial, suggestedColour = 'blue', onSave, 
       </fieldset>
       <div className="flex flex-wrap gap-3 sm:col-span-2">
         <button type="submit" className="btn btn-main">
-          {initial ? 'Save subject' : 'Add subject'}
+          {initial ? 'Save subject' : submitLabel}
         </button>
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel}>
