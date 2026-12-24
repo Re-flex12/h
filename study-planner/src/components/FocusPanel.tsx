@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { SITE_NAME } from '../config'
-import { toLocalDate } from '../domain/dates'
 import {
   elapsedMs,
   formatClock,
@@ -12,7 +11,7 @@ import {
   studiedAt,
 } from '../domain/timer'
 import type { Outcome, PlannedSession, Subject, TimerState, Topic } from '../domain/types'
-import { updateData } from '../state/store'
+import { localDate, updateData } from '../state/store'
 import { SubjectName } from './SubjectName'
 
 const OUTCOMES: { value: Outcome; label: string; detail: string }[] = [
@@ -95,7 +94,7 @@ export function FocusPanel({ session, subject, topic, timer, onFinish }: Props) 
           initialMinutes={timer ? Math.round(elapsed / 60_000) : session.minutes}
           onBack={timeUp ? undefined : () => setReviewing(false)}
           onFinish={(outcome, minutes) =>
-            onFinish({ outcome, minutes, date: toLocalDate(new Date(timer ? studiedAt(timer, Date.now()) : Date.now())) })
+            onFinish({ outcome, minutes, date: localDate(new Date(timer ? studiedAt(timer, Date.now()) : Date.now())) })
           }
         />
       ) : (

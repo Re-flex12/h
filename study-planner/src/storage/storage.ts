@@ -1,4 +1,5 @@
 import { DEFAULT_CLOCK, parseClock, type ClockState } from '../domain/clock'
+import { isTimeZone } from '../domain/timeZones'
 import type { AppData } from '../domain/types'
 import { parseAppData } from '../domain/validate'
 
@@ -24,6 +25,7 @@ const PLAN_KEY = 'study-planner:plan'
 const DAMAGED_KEY = 'study-planner:plan-damaged'
 const SYNC_KEY = 'study-planner:sync'
 const THEME_KEY = 'study-planner:theme'
+const TIME_ZONE_KEY = 'study-planner:time-zone'
 const CLOCK_KEY = 'study-planner:clock'
 
 export const planStorage: PlanStorage = {
@@ -104,6 +106,25 @@ export function saveTheme(theme: Theme): void {
   }
 }
 
+/** The time zone the student picked, or null to follow the device. */
+export function loadTimeZone(): string | null {
+  try {
+    const value = localStorage.getItem(TIME_ZONE_KEY)
+    return value && isTimeZone(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function saveTimeZone(timeZone: string | null): void {
+  try {
+    if (timeZone) localStorage.setItem(TIME_ZONE_KEY, timeZone)
+    else localStorage.removeItem(TIME_ZONE_KEY)
+  } catch {
+    // The choice still applies until the page is closed.
+  }
+}
+
 /** The timer page belongs to this device, so it isn't part of the plan either. */
 export function loadClock(): ClockState {
   try {
@@ -122,5 +143,5 @@ export function saveClock(state: ClockState): void {
 }
 
 export function clearDevicePreferences(): void {
-  for (const key of [THEME_KEY, CLOCK_KEY]) localStorage.removeItem(key)
+  for (const key of [THEME_KEY, CLOCK_KEY, TIME_ZONE_KEY]) localStorage.removeItem(key)
 }

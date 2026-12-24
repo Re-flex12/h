@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import { hasContent, replan } from '../domain/plan'
+import { cityOf, deviceTimeZone, listTimeZones } from '../domain/timeZones'
 import type { AppData } from '../domain/types'
 import { parseAppData } from '../domain/validate'
 import { useAccount } from '../state/account'
 import { applyTheme } from '../state/theme'
-import { clearAllData, updateData, useAppState } from '../state/store'
+import { clearAllData, setTimeZone, updateData, useAppState } from '../state/store'
 import { loadTheme, saveTheme, type Theme } from '../storage/storage'
 import { ConfirmDialog, Dialog } from './Dialog'
 import { plural } from './format'
@@ -26,7 +27,8 @@ function downloadPlan(data: AppData, today: string) {
 }
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const { data, today } = useAppState()
+  const { data, today, timeZone } = useAppState()
+  const [zones] = useState(() => listTimeZones(new Date(), timeZone))
   const loggedIn = useAccount().status === 'user'
   const [theme, setTheme] = useState(loadTheme)
   const [message, setMessage] = useState('')
@@ -83,7 +85,34 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         </div>
       </fieldset>
 
-      <h3 className="mt-5 text-lg">Your data</h3>
+      <div className="mt-4">
+        <label htmlFor="time-zone" className="label">
+          Time zone
+        </label>
+        <select
+          id="time-zone"
+          className="input"
+          value={timeZone ?? ''}
+          aria-describedby="time-zone-hint"
+          onChange={(event) => setTimeZone(event.target.value || null)}
+        >
+          <option value="">Match device ({cityOf(deviceTimeZone())})</option>
+          {zones.map(({ region, options }) => (
+            <optgroup key={region} label={region}>
+              {options.map((zone) => (
+                <option key={zone.id} value={zone.id}>
+                  {zone.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <p id="time-zone-hint" className="mt-1 text-base text-soft">
+          Sets the dashboard clock and when your day starts and ends, on this device.
+        </p>
+      </div>
+
+      <h3 className="mt-6 text-lg">Your data</h3>
       <p className="mt-1 text-soft">
         {loggedIn
           ? 'Your plan is saved to your account and to this browser. You can also export your own copy.'

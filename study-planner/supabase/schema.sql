@@ -1,4 +1,4 @@
--- Study Planner: accounts, Terms acceptance and plan sync.
+-- Study Effect: accounts, Terms acceptance and plan sync.
 -- Already applied to the "study-planner" Supabase project. Kept here so the
 -- database can be rebuilt: SQL Editor > New query > paste > Run (new project).
 

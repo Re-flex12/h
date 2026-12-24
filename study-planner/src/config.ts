@@ -1,4 +1,4 @@
-export const SITE_NAME = 'Study Planner'
+export const SITE_NAME = 'Study Effect'
 
 /**
  * Accounts run on Supabase. Both values are public by design: the database's

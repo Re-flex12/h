@@ -1,7 +1,7 @@
 import type { LocalDate } from './types'
 
 // Day arithmetic runs on UTC midnights so daylight-saving changes can never
-// add or lose a day. Only toLocalDate looks at the device's time zone.
+// add or lose a day. Only toLocalDate looks at a time zone.
 
 const DAY_MS = 86_400_000
 const pad = (n: number, width = 2) => String(n).padStart(width, '0')
@@ -11,8 +11,20 @@ function toUtc(date: LocalDate): number {
   return Date.UTC(y, m - 1, d)
 }
 
-/** The local calendar day of a moment (defaults to now). */
-export function toLocalDate(moment: Date = new Date()): LocalDate {
+/** The calendar day of a moment (defaults to now), in the given time zone or else the device's own. */
+export function toLocalDate(moment: Date = new Date(), timeZone?: string | null): LocalDate {
+  if (timeZone) {
+    const parts = new Intl.DateTimeFormat('en', {
+      timeZone,
+      calendar: 'gregory',
+      numberingSystem: 'latn',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(moment)
+    const get = (type: string) => parts.find((p) => p.type === type)!.value
+    return `${get('year')}-${get('month')}-${get('day')}`
+  }
   return `${pad(moment.getFullYear(), 4)}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`
 }
 

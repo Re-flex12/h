@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import { toLocalDate } from '../domain/dates'
 import { hasContent, mergePlans } from '../domain/plan'
 import { emptyData } from '../domain/types'
 import type { Account, RemotePlan } from '../storage/remote'
 import { loadSyncInfo, saveSyncInfo, type SyncInfo } from '../storage/storage'
-import { forgetLocalPlan, getData, onEdit, replaceData } from './store'
+import { forgetLocalPlan, getData, localDate, onEdit, replaceData } from './store'
 
 export interface AccountState {
   status: 'loading' | 'guest' | 'user'
@@ -104,7 +103,7 @@ async function syncOnce() {
         const mine = getData()
         const mineIsNewer = info.editedAt >= theirs.editedAt
         const [newer, older] = mineIsNewer ? [mine, theirs.data] : [theirs.data, mine]
-        replaceData(mergePlans(newer, older, toLocalDate()))
+        replaceData(mergePlans(newer, older, localDate()))
       } else {
         replaceData(theirs.data)
       }

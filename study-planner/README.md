@@ -1,4 +1,4 @@
-# Study Planner
+# Study Effect
 
 **Know exactly what to study today.** Add your exams, topics and free time, and get a short list of study sessions for each day.
 
@@ -91,4 +91,6 @@ The Terms and Privacy Policy (`src/pages/LegalPages.tsx`) are a plain-language s
 - New visitors see the introduction at `/`. Anyone with a plan or an account goes to the dashboard.
 - The daily quotes were written for this site, so they aren't attributed to anyone. There are 60, changing at the student's midnight.
 - The Timer page isn't added to study time, because it isn't linked to a topic. It stays on the device and isn't synced.
+- The time zone follows the device unless changed in Settings. The choice is kept per device and isn't synced.
+- The folder, Supabase project and browser storage keys still use the working name `study-planner`. Renaming the storage keys would make people lose saved plans.
 - The Timer page can play a sound. The session timer on Today only shows a message and changes the tab's title.

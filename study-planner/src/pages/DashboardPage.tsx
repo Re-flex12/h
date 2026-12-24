@@ -10,6 +10,7 @@ import { usePageTitle } from '../components/usePageTitle'
 import { quoteFor } from '../content/quotes'
 import { daysBetween, formatDate, relativeDay } from '../domain/dates'
 import { replan } from '../domain/plan'
+import { cityOf } from '../domain/timeZones'
 import type { Todo } from '../domain/types'
 import { updateData, useAppState } from '../state/store'
 
@@ -33,7 +34,7 @@ export function DashboardPage() {
 }
 
 function Clock() {
-  const { today } = useAppState()
+  const { today, timeZone } = useAppState()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 1000)
@@ -42,11 +43,16 @@ function Clock() {
   return (
     <p className="flex flex-wrap items-baseline gap-x-4 font-display font-bold">
       <time className="text-5xl tabular-nums">
-        {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+        {now.toLocaleTimeString(undefined, {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: timeZone ?? undefined,
+        })}
       </time>
       <time dateTime={today} className="text-xl">
         {formatDate(today, 'long')}
       </time>
+      {timeZone && <span className="font-sans text-base font-normal text-soft">{cityOf(timeZone)} time</span>}
     </p>
   )
 }

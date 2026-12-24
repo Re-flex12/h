@@ -2,26 +2,47 @@ import { useSyncExternalStore } from 'react'
 import { toLocalDate } from '../domain/dates'
 import { rollForward, type RollForward } from '../domain/plan'
 import { emptyData, type AppData, type LocalDate } from '../domain/types'
-import { clearDevicePreferences, loadSyncInfo, planStorage, saveSyncInfo } from '../storage/storage'
+import {
+  clearDevicePreferences,
+  loadSyncInfo,
+  loadTimeZone,
+  planStorage,
+  saveSyncInfo,
+  saveTimeZone,
+} from '../storage/storage'
 
 export interface AppState {
   ready: boolean
   data: AppData
   today: LocalDate
+  /** The time zone the student picked, or null to follow the device. */
+  timeZone: string | null
   /** What happened to sessions from earlier days, until dismissed. */
   rolled: Omit<RollForward, 'data'> | null
   problem: 'save-failed' | 'load-failed' | 'damaged' | null
 }
 
+const savedTimeZone = loadTimeZone()
+
 let state: AppState = {
   ready: false,
   data: emptyData(),
-  today: toLocalDate(),
+  today: toLocalDate(new Date(), savedTimeZone),
+  timeZone: savedTimeZone,
   rolled: null,
   problem: null,
 }
 const listeners = new Set<() => void>()
 let afterEdit: () => void = () => {}
+
+/** The calendar day of a moment (defaults to now), where the student is. */
+export const localDate = (moment = new Date()) => toLocalDate(moment, state.timeZone)
+
+export function setTimeZone(timeZone: string | null) {
+  set({ timeZone })
+  saveTimeZone(timeZone)
+  checkDate()
+}
 
 function set(changes: Partial<AppState>) {
   state = { ...state, ...changes }
@@ -37,7 +58,7 @@ function persist(work: Promise<void>) {
 
 /** Shows `data` as of the current day, moving missed sessions forward first. */
 function adopt(data: AppData, alwaysSave = false) {
-  const today = toLocalDate()
+  const today = localDate()
   const { data: next, ...rolled } = rollForward(data, today)
   const changed = next !== data
   set({ ready: true, data: next, today, ...(changed && { rolled }) })
@@ -57,7 +78,7 @@ async function load(isFirst = false) {
 }
 
 function checkDate() {
-  if (state.ready && toLocalDate() !== state.today) adopt(state.data)
+  if (state.ready && localDate() !== state.today) adopt(state.data)
 }
 
 /** Loads the plan and keeps it current. Call once at startup. */
@@ -99,6 +120,7 @@ export async function clearAllData() {
   try {
     await forgetLocalPlan()
     clearDevicePreferences()
+    setTimeZone(null)
     // Logged in: keep an empty plan on record, so that is what gets synced.
     if (loadSyncInfo()) await planStorage.save(state.data)
     afterEdit()
