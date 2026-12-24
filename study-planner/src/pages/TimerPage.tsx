@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { usePageTitle } from '../components/usePageTitle'
 import {
+  clockRest,
   isValidMinutes,
   pauseClock,
   readClock,
@@ -15,8 +16,8 @@ import { loadClock, saveClock } from '../storage/storage'
 
 const MODES: { value: ClockMode; label: string; about: string }[] = [
   { value: 'pomodoro', label: 'Pomodoro', about: 'Switches between focus and rest until you stop it.' },
-  { value: 'countdown', label: 'Countdown', about: 'Counts down to zero from the time you set.' },
-  { value: 'stopwatch', label: 'Stopwatch', about: 'Counts up, so you can see how long you spend.' },
+  { value: 'countdown', label: 'Countdown', about: 'Counts down to zero from the time you set. Pause it for a break and it times your rest.' },
+  { value: 'stopwatch', label: 'Stopwatch', about: 'Counts up, so you can see how long you spend. Pause it for a break and it times your rest.' },
 ]
 const PRESETS = [
   { focus: 25, rest: 5 },
@@ -58,6 +59,11 @@ export function TimerPage() {
   const [now, setNow] = useState(Date.now)
   const reading = readClock(clock, now)
   const running = clock.run !== null && clock.run.startedAt !== null && !reading.finished
+  // Pomodoro has its own rest periods, so only the other two count pauses as rest.
+  const countsRest = clock.mode !== 'pomodoro'
+  const rest = clockRest(clock, now)
+  const resting = countsRest && clock.run !== null && clock.run.pausedAt !== null
+  const ticking = running || resting
   const lastStage = useRef(reading.stage)
   const mode = MODES.find((m) => m.value === clock.mode)!
 
@@ -70,7 +76,7 @@ export function TimerPage() {
   }
 
   useEffect(() => {
-    if (!running) return
+    if (!ticking) return
     const tick = () => setNow(Date.now())
     const interval = setInterval(tick, 250)
     document.addEventListener('visibilitychange', tick)
@@ -78,7 +84,7 @@ export function TimerPage() {
       clearInterval(interval)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [running])
+  }, [ticking])
 
   useEffect(() => {
     if (reading.stage === lastStage.current) return
@@ -87,8 +93,8 @@ export function TimerPage() {
   }, [reading.stage, clock.settings.sound])
 
   const time = clock.mode === 'stopwatch' ? formatElapsed(reading.ms) : formatClock(reading.ms)
-  const label = reading.finished ? "Time's up" : PHASE[reading.phase]
-  usePageTitle(clock.run ? (reading.finished ? label : [time, label].filter(Boolean).join(' ')) : 'Timer')
+  const label = reading.finished ? "Time's up" : resting ? 'Paused' : PHASE[reading.phase]
+  usePageTitle(clock.run ? (reading.finished ? label : resting ? `Resting ${formatElapsed(rest.current)}` : [time, label].filter(Boolean).join(' ')) : 'Timer')
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -133,6 +139,25 @@ export function TimerPage() {
         >
           {time}
         </p>
+        {resting && (
+          <div className="mb-5 rounded-lg bg-mark-soft px-4 py-3">
+            <p id="rest-label" className="font-semibold">
+              Resting
+            </p>
+            <p
+              role="timer"
+              aria-labelledby="rest-label"
+              className="font-display text-4xl leading-tight font-bold tabular-nums"
+            >
+              {formatElapsed(rest.current)}
+            </p>
+          </div>
+        )}
+        {countsRest && rest.total > rest.current && (
+          <p className="mb-4 text-soft">
+            Total rest: <span className="tabular-nums">{formatElapsed(rest.total)}</span>
+          </p>
+        )}
         <div className="flex flex-wrap gap-3">
           {!reading.finished && (
             <button

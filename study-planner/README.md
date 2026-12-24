@@ -91,6 +91,7 @@ The Terms and Privacy Policy (`src/pages/LegalPages.tsx`) are a plain-language s
 - New visitors see the introduction at `/`. Anyone with a plan or an account goes to the dashboard.
 - Homework due dates are reminders only. They don't add study sessions or use up study time.
 - The daily quotes were written for this site, so they aren't attributed to anyone. There are 60, changing at the student's midnight.
+- Pausing the stopwatch or countdown starts a rest timer. Pomodoro doesn't do this, because it has its own rest periods.
 - The Timer page isn't added to study time, because it isn't linked to a topic. It stays on the device and isn't synced.
 - The time zone follows the device unless changed in Settings. The choice is kept per device and isn't synced.
 - The folder, Supabase project and browser storage keys still use the working name `study-planner`. Renaming the storage keys would make people lose saved plans.

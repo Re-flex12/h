@@ -49,7 +49,6 @@ export function TaskList({ list, name, empty }: Props) {
               return (
                 <li key={task.id} className="py-3">
                   <TaskForm
-                    list={list}
                     name={name}
                     initial={task}
                     onCancel={() => stopEditing(task.id)}
@@ -62,7 +61,15 @@ export function TaskList({ list, name, empty }: Props) {
               )
             }
             return (
-              <li key={task.id} className="py-1">
+              <li key={task.id} className="relative py-1 pl-4">
+                {/* The subject's colour. Its name is always written below as well. */}
+                {subject && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-2 left-0 w-1.5 rounded-full"
+                    style={{ background: `var(--s-${subject.colour})` }}
+                  />
+                )}
                 <div className="flex items-start justify-between gap-1">
                   <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-3 py-2">
                     <input
@@ -121,7 +128,6 @@ export function TaskList({ list, name, empty }: Props) {
 
       <div className="mt-3">
         <TaskForm
-          list={list}
           name={name}
           onSave={(fields) =>
             setTodos((todos) => [...todos, { id: crypto.randomUUID(), list, done: false, ...fields }])
@@ -154,14 +160,13 @@ export function TaskList({ list, name, empty }: Props) {
 }
 
 interface FormProps {
-  list: TodoList
   name: string
   initial?: Todo
   onSave: (fields: TaskFields) => void
   onCancel?: () => void
 }
 
-function TaskForm({ list, name, initial, onSave, onCancel }: FormProps) {
+function TaskForm({ name, initial, onSave, onCancel }: FormProps) {
   const { data } = useAppState()
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
@@ -239,13 +244,13 @@ function TaskForm({ list, name, initial, onSave, onCancel }: FormProps) {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Hide due date and details' : 'Add due date and details'}
+          {open ? 'Hide due date, subject and details' : 'Add due date, subject and details'}
         </button>
       )}
 
       {open && (
         <div className="mt-2 grid gap-4 sm:grid-cols-2">
-          <div className={list === 'homework' ? '' : 'sm:col-span-2'}>
+          <div>
             <label htmlFor={`${id}-due`} className="label">
               Due date <span className="font-normal text-soft">(optional)</span>
             </label>
@@ -257,26 +262,24 @@ function TaskForm({ list, name, initial, onSave, onCancel }: FormProps) {
               onChange={(e) => setDueDate(e.target.value)}
             />
           </div>
-          {list === 'homework' && (
-            <div className="min-w-0">
-              <label htmlFor={`${id}-subject`} className="label">
-                Subject <span className="font-normal text-soft">(optional)</span>
-              </label>
-              <select
-                id={`${id}-subject`}
-                className="input"
-                value={subjectExists ? subjectId : ''}
-                onChange={(e) => setSubjectId(e.target.value)}
-              >
-                <option value="">{data.subjects.length > 0 ? 'None' : 'No subjects added yet'}</option>
-                {data.subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="min-w-0">
+            <label htmlFor={`${id}-subject`} className="label">
+              Subject <span className="font-normal text-soft">(optional)</span>
+            </label>
+            <select
+              id={`${id}-subject`}
+              className="input"
+              value={subjectExists ? subjectId : ''}
+              onChange={(e) => setSubjectId(e.target.value)}
+            >
+              <option value="">{data.subjects.length > 0 ? 'None' : 'No subjects added yet'}</option>
+              {data.subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="sm:col-span-2">
             <label htmlFor={`${id}-notes`} className="label">
               Details <span className="font-normal text-soft">(optional)</span>

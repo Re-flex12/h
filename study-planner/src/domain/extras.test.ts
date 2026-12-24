@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { quoteFor } from '../content/quotes'
-import { clockElapsed, DEFAULT_CLOCK, parseClock, pauseClock, readClock, skipPhase, startClock, type ClockState } from './clock'
+import { clockElapsed, clockRest, DEFAULT_CLOCK, parseClock, pauseClock, readClock, skipPhase, startClock, type ClockState } from './clock'
 import { addDays } from './dates'
 import { finishSession, mergePlans, replan } from './plan'
 import { makeData, subject } from './testing'
@@ -45,6 +45,21 @@ describe('timer page clock', () => {
   it('counts up without paused time', () => {
     const c = pauseClock(startClock({ ...DEFAULT_CLOCK, mode: 'stopwatch' }, 0), 3 * MIN)
     expect(clockElapsed(startClock(c, 60 * MIN), 62 * MIN)).toBe(5 * MIN)
+  })
+
+  it('counts rest while paused, and adds it up over several pauses', () => {
+    let c = pauseClock(startClock({ ...DEFAULT_CLOCK, mode: 'stopwatch' }, 0), 10 * MIN)
+    expect(clockRest(c, 14 * MIN)).toEqual({ current: 4 * MIN, total: 4 * MIN })
+    c = startClock(c, 15 * MIN)
+    expect(clockRest(c, 20 * MIN)).toEqual({ current: 0, total: 5 * MIN })
+    c = pauseClock(c, 20 * MIN)
+    expect(clockRest(c, 22 * MIN)).toEqual({ current: 2 * MIN, total: 7 * MIN })
+    expect(clockElapsed(c, 22 * MIN)).toBe(15 * MIN)
+  })
+
+  it('opens a timer saved before rest was counted', () => {
+    const { run } = parseClock({ ...DEFAULT_CLOCK, run: { startedAt: null, accumulatedMs: MIN } })
+    expect(run).toEqual({ startedAt: null, accumulatedMs: MIN, pausedAt: null, restedMs: 0 })
   })
 
   it('falls back to defaults when saved settings are damaged', () => {

@@ -14,7 +14,17 @@ export interface ClockState {
   mode: ClockMode
   settings: ClockSettings
   /** Null until started. */
-  run: { startedAt: number | null; accumulatedMs: number } | null
+  run: ClockRun | null
+}
+
+export interface ClockRun {
+  /** When the current stretch began, or null while paused. */
+  startedAt: number | null
+  accumulatedMs: number
+  /** When the current pause began, or null while running. */
+  pausedAt: number | null
+  /** Rest from earlier pauses. */
+  restedMs: number
 }
 
 export const DEFAULT_CLOCK: ClockState = {
@@ -30,6 +40,13 @@ export const isValidMinutes = (n: number) => Number.isInteger(n) && n >= 1 && n 
 export function clockElapsed({ run }: ClockState, now: number): number {
   if (!run) return 0
   return run.accumulatedMs + (run.startedAt === null ? 0 : Math.max(0, now - run.startedAt))
+}
+
+/** Time spent paused: in the pause going on now, and altogether. */
+export function clockRest({ run }: ClockState, now: number): { current: number; total: number } {
+  if (!run) return { current: 0, total: 0 }
+  const current = run.pausedAt === null ? 0 : Math.max(0, now - run.pausedAt)
+  return { current, total: run.restedMs + current }
 }
 
 export interface ClockReading {
@@ -69,12 +86,17 @@ export function readClock(state: ClockState, now: number): ClockReading {
 
 export const startClock = (state: ClockState, now: number): ClockState => ({
   ...state,
-  run: { startedAt: now, accumulatedMs: state.run?.accumulatedMs ?? 0 },
+  run: {
+    startedAt: now,
+    accumulatedMs: state.run?.accumulatedMs ?? 0,
+    pausedAt: null,
+    restedMs: clockRest(state, now).total,
+  },
 })
 
 export const pauseClock = (state: ClockState, now: number): ClockState => ({
   ...state,
-  run: { startedAt: null, accumulatedMs: clockElapsed(state, now) },
+  run: { startedAt: null, accumulatedMs: clockElapsed(state, now), pausedAt: now, restedMs: clockRest(state, now).total },
 })
 
 /** Pomodoro only: jumps to the start of the next focus or rest. */
@@ -83,6 +105,7 @@ export function skipPhase(state: ClockState, now: number): ClockState {
   return {
     ...state,
     run: {
+      ...state.run,
       startedAt: state.run.startedAt === null ? null : now,
       accumulatedMs: clockElapsed(state, now) + readClock(state, now).ms,
     },
@@ -101,7 +124,18 @@ export function parseClock(value: unknown): ClockState {
       ['pomodoro', 'countdown', 'stopwatch'].includes(mode) &&
       [s.countdownMinutes, s.focusMinutes, s.restMinutes].every(isValidMinutes) &&
       validRun
-    return valid ? { mode, settings: { ...s, sound: s.sound !== false }, run } : DEFAULT_CLOCK
+    if (!valid) return DEFAULT_CLOCK
+    return {
+      mode,
+      settings: { ...s, sound: s.sound !== false },
+      // Timers saved before rest was counted don't have the last two.
+      run: run && {
+        startedAt: run.startedAt,
+        accumulatedMs: run.accumulatedMs,
+        pausedAt: Number.isFinite(run.pausedAt) ? run.pausedAt : null,
+        restedMs: Number.isFinite(run.restedMs) ? run.restedMs : 0,
+      },
+    }
   } catch {
     return DEFAULT_CLOCK
   }

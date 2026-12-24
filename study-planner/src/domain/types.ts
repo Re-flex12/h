@@ -56,7 +56,7 @@ export interface Todo {
   dueDate: LocalDate | null
   /** Extra information, or an empty string. */
   notes: string
-  /** Homework can belong to a subject. The subject may since have been deleted. */
+  /** The subject it's for, if any. That subject may since have been deleted. */
   subjectId: string | null
 }
 
