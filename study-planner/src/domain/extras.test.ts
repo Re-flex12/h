@@ -75,6 +75,11 @@ describe('daily quote', () => {
     for (let i = 0; i < 70; i++) expect(quoteFor(addDays(MON, i))).not.toBe(quoteFor(addDays(MON, i + 1)))
     expect(quoteFor('2020-02-02')).toBeTruthy()
   })
+
+  it('changes every single day for three years, without repeating within 60 days', () => {
+    const quotes = Array.from({ length: 1096 }, (_, i) => quoteFor(addDays(MON, i)))
+    quotes.forEach((quote, i) => expect(quotes.slice(i + 1, i + 60)).not.toContain(quote))
+  })
 })
 
 describe('mergePlans', () => {
