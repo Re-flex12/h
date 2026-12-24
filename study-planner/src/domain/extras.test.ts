@@ -4,10 +4,21 @@ import { clockElapsed, DEFAULT_CLOCK, parseClock, pauseClock, readClock, skipPha
 import { addDays } from './dates'
 import { finishSession, mergePlans, replan } from './plan'
 import { makeData, subject } from './testing'
+import { sortTodos } from './todos'
+import type { Todo } from './types'
 import { parseAppData } from './validate'
 
 const MIN = 60_000
 const MON = '2026-01-05'
+const todo = (id: string, dueDate: string | null): Todo => ({
+  id,
+  list: 'homework',
+  text: `Task ${id}`,
+  done: false,
+  dueDate,
+  notes: 'Page 12',
+  subjectId: 'Bio',
+})
 
 describe('timer page clock', () => {
   const pomodoro = startClock({ ...DEFAULT_CLOCK, settings: { ...DEFAULT_CLOCK.settings, focusMinutes: 50, restMinutes: 10 } }, 0)
@@ -63,7 +74,7 @@ describe('mergePlans', () => {
   })
 
   it('takes everything else from the newer copy', () => {
-    const newer = { ...base, todos: [{ id: '1', text: 'Print notes', done: false }] }
+    const newer = { ...base, todos: [todo('1', null)] }
     expect(mergePlans(newer, base, MON)).toBe(newer)
   })
 })
@@ -74,7 +85,22 @@ describe('to-dos', () => {
     expect(parseAppData(old)).toMatchObject({ ok: true, data: { todos: [] } })
   })
 
+  it('fills in what older to-dos lack and keeps what newer ones have', () => {
+    const old = { id: '1', text: 'Print notes', done: true }
+    const result = parseAppData({ ...makeData({}), todos: [old, todo('2', MON)] })
+    expect(result).toMatchObject({
+      ok: true,
+      data: { todos: [{ ...old, list: 'todo', dueDate: null, notes: '', subjectId: null }, todo('2', MON)] },
+    })
+  })
+
+  it('puts the soonest due first and undated ones last, in the order they were added', () => {
+    const list = [todo('a', null), todo('b', '2026-01-09'), todo('c', null), todo('d', MON)]
+    expect(sortTodos(list).map((t) => t.id)).toEqual(['d', 'b', 'a', 'c'])
+  })
+
   it('rejects damaged ones', () => {
     expect(parseAppData({ ...makeData({}), todos: [{ id: '1' }] }).ok).toBe(false)
+    expect(parseAppData({ ...makeData({}), todos: [todo('1', 'soon')] }).ok).toBe(false)
   })
 })

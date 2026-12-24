@@ -45,11 +45,19 @@ export interface LogEntry {
   outcome: Outcome
 }
 
-/** A job on the student's own to-do list, separate from planned sessions. */
+export type TodoList = 'todo' | 'homework'
+
+/** Something the student wrote down themselves, separate from planned sessions. */
 export interface Todo {
   id: string
+  list: TodoList
   text: string
   done: boolean
+  dueDate: LocalDate | null
+  /** Extra information, or an empty string. */
+  notes: string
+  /** Homework can belong to a subject. The subject may since have been deleted. */
+  subjectId: string | null
 }
 
 export interface TimerState {

@@ -89,6 +89,7 @@ The Terms and Privacy Policy (`src/pages/LegalPages.tsx`) are a plain-language s
 - Needs a browser from mid-2024 or later (Safari 17.5, Chrome 123, Firefox 120 or newer).
 - An exam added on the dashboard is a subject in the planner, so it only needs topics to get study sessions.
 - New visitors see the introduction at `/`. Anyone with a plan or an account goes to the dashboard.
+- Homework due dates are reminders only. They don't add study sessions or use up study time.
 - The daily quotes were written for this site, so they aren't attributed to anyone. There are 60, changing at the student's midnight.
 - The Timer page isn't added to study time, because it isn't linked to a topic. It stays on the device and isn't synced.
 - The time zone follows the device unless changed in Settings. The choice is kept per device and isn't synced.

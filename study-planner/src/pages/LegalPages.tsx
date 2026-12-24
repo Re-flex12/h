@@ -62,7 +62,7 @@ export function TermsPage() {
       </p>
       <h2>Your content</h2>
       <p>
-        Your subjects, topics, to-dos and study history belong to you. We only store and process them to provide the
+        Your subjects, topics, to-dos, homework and study history belong to you. We only store and process them to provide the
         planner to you. The site's own design, code and guides belong to us.
       </p>
       <h2>Availability</h2>
@@ -100,20 +100,20 @@ export function PrivacyPage() {
       </p>
       <h2>Without an account</h2>
       <p>
-        Your plan, to-dos and settings stay in your browser. They aren't sent to us. Clearing your browser's data deletes
+        Your plan, to-dos, homework and settings stay in your browser. They aren't sent to us. Clearing your browser's data deletes
         them.
       </p>
       <h2>With an account</h2>
       <p>We store:</p>
       <ul>
         <li>your email address and an encrypted (hashed) form of your password, which we can't read</li>
-        <li>your plan: subjects, exam dates, topics, study times, schedule, to-dos and study history</li>
+        <li>your plan: subjects, exam dates, topics, study times, schedule, to-dos, homework and study history</li>
         <li>which version of the terms you accepted, and when</li>
         <li>
           technical records such as log-in times, IP address and browser type, kept by our account provider for security.
         </li>
       </ul>
-      <p>Please don't put sensitive personal information in topic names or to-dos. The planner doesn't need it.</p>
+      <p>Please don't put sensitive personal information in topic names, to-dos or homework. The planner doesn't need it.</p>
       <h2>Why we use it</h2>
       <p>
         We use this data to run your account, sync your plan between devices, keep accounts secure and send essential

@@ -83,7 +83,16 @@ function parseLogEntry(v: unknown): LogEntry {
 
 function parseTodo(v: unknown): Todo {
   const t = object(v, 'a to-do')
-  return { id: text(t.id, 'a to-do id'), text: text(t.text, 'a to-do'), done: t.done === true }
+  // Only the first three existed at first, so the rest may be missing.
+  return {
+    id: text(t.id, 'a to-do id'),
+    text: text(t.text, 'a to-do'),
+    done: t.done === true,
+    list: t.list === 'homework' ? 'homework' : 'todo',
+    dueDate: t.dueDate == null ? null : date(t.dueDate, 'a due date'),
+    notes: typeof t.notes === 'string' ? t.notes : '',
+    subjectId: typeof t.subjectId === 'string' ? t.subjectId : null,
+  }
 }
 
 function parseTimer(v: unknown): TimerState | null {

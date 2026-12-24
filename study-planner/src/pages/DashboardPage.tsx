@@ -1,17 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { ConfirmDialog } from '../components/Dialog'
 import { formatMinutes, plural } from '../components/format'
 import { PlanNotices } from '../components/PlanNotices'
 import { SubjectForm } from '../components/SubjectForm'
 import { SubjectName } from '../components/SubjectName'
 import { nextColour } from '../components/colours'
 import { usePageTitle } from '../components/usePageTitle'
+import { TaskList } from '../components/TaskList'
 import { quoteFor } from '../content/quotes'
 import { daysBetween, formatDate, relativeDay } from '../domain/dates'
 import { replan } from '../domain/plan'
 import { cityOf } from '../domain/timeZones'
-import type { Todo } from '../domain/types'
 import { updateData, useAppState } from '../state/store'
 
 export function DashboardPage() {
@@ -26,8 +25,11 @@ export function DashboardPage() {
       </header>
       <PlanNotices />
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
-        <TodoList />
-        <UpcomingExams />
+        <TodayAndTodos />
+        <div className="grid min-w-0 gap-8">
+          <Homework />
+          <UpcomingExams />
+        </div>
       </div>
     </>
   )
@@ -57,34 +59,18 @@ function Clock() {
   )
 }
 
-const setTodos = (change: (todos: Todo[]) => Todo[]) => updateData((d) => ({ ...d, todos: change(d.todos) }))
-
-function TodoList() {
+function TodayAndTodos() {
   const { data, today } = useAppState()
-  const id = useId()
-  const input = useRef<HTMLInputElement>(null)
-  const [text, setText] = useState('')
-  const [deleting, setDeleting] = useState<Todo | 'done' | null>(null)
   const sessions = data.sessions.filter((s) => s.date === today)
-  const doneCount = data.todos.filter((t) => t.done).length
-  const refocus = () => requestAnimationFrame(() => input.current?.focus())
-
-  function add(event: FormEvent) {
-    event.preventDefault()
-    input.current?.focus()
-    if (!text.trim()) return
-    setTodos((todos) => [...todos, { id: crypto.randomUUID(), text: text.trim(), done: false }])
-    setText('')
-  }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="card min-w-0 p-5">
-      <h2 id={`${id}-title`} className="text-2xl">
-        To do <span className="highlight">today</span>
+    <section aria-labelledby="todo-title" className="card min-w-0 p-5">
+      <h2 id="todo-title" className="text-2xl">
+        <span className="highlight">To do</span>
       </h2>
 
       <h3 className="mt-5 flex items-baseline justify-between gap-3 text-lg">
-        Study sessions
+        Today's study sessions
         {sessions.length > 0 && (
           <span className="font-sans text-base font-normal text-soft">
             {formatMinutes(sessions.reduce((sum, s) => sum + s.minutes, 0))}
@@ -120,73 +106,22 @@ function TodoList() {
       )}
 
       <h3 className="mt-7 text-lg">Your own list</h3>
-      {data.todos.length > 0 ? (
-        <ul className="mt-1 divide-y divide-line">
-          {data.todos.map((todo) => (
-            <li key={todo.id} className="flex items-center justify-between gap-2">
-              <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-1">
-                <input
-                  type="checkbox"
-                  className="size-5 shrink-0 accent-ink"
-                  checked={todo.done}
-                  onChange={() =>
-                    setTodos((todos) => todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)))
-                  }
-                />
-                <span className={`min-w-0 break-words ${todo.done ? 'text-soft line-through' : ''}`}>{todo.text}</span>
-              </label>
-              <button
-                type="button"
-                className="btn-text -mr-2 text-base"
-                aria-label={`Delete ${todo.text}`}
-                onClick={() => setDeleting(todo)}
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-1 text-soft">Anything else you need to remember, like printing notes or emailing a teacher.</p>
-      )}
-      <form onSubmit={add} className="mt-3 flex items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <label htmlFor={`${id}-new`} className="label">
-            New to-do
-          </label>
-          <input
-            ref={input}
-            id={`${id}-new`}
-            className="input"
-            maxLength={200}
-            autoComplete="off"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-        </div>
-        <button type="submit" className="btn">
-          Add<span className="sr-only"> to-do</span>
-        </button>
-      </form>
-      {doneCount > 0 && (
-        <button type="button" className="btn-text mt-2 -ml-2 text-base" onClick={() => setDeleting('done')}>
-          Clear {doneCount} finished
-        </button>
-      )}
+      <TaskList
+        list="todo"
+        name="to-do"
+        empty="Anything else you need to remember, like printing notes or emailing a teacher."
+      />
+    </section>
+  )
+}
 
-      {deleting && (
-        <ConfirmDialog
-          title={deleting === 'done' ? `Clear ${plural(doneCount, 'finished to-do')}?` : 'Delete this to-do?'}
-          confirmLabel={deleting === 'done' ? 'Clear finished' : 'Delete to-do'}
-          onConfirm={() => {
-            setTodos((todos) => todos.filter((t) => (deleting === 'done' ? !t.done : t.id !== deleting.id)))
-            refocus()
-          }}
-          onClose={() => setDeleting(null)}
-        >
-          {deleting === 'done' ? "The ones you haven't finished will stay." : deleting.text}
-        </ConfirmDialog>
-      )}
+function Homework() {
+  return (
+    <section aria-labelledby="homework-title" className="card min-w-0 p-5">
+      <h2 id="homework-title" className="text-2xl">
+        Homework
+      </h2>
+      <TaskList list="homework" name="homework" empty="Nothing due. Add homework when you get it, with its due date." />
     </section>
   )
 }

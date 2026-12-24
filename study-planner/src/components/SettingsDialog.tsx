@@ -181,7 +181,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           }}
           onClose={() => setClearing(false)}
         >
-          This removes your subjects, schedule, to-do list, study history and settings from {where}. It can't be undone,
+          This removes your subjects, schedule, to-dos, homework, study history and settings from {where}. It can't be undone,
           so export a copy first if you might want it back.
         </ConfirmDialog>
       )}

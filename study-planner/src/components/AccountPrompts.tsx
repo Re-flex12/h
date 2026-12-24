@@ -25,7 +25,7 @@ function ChoicePrompt() {
   const theirs = choice?.remote?.data
   const describe = (plan: typeof data | undefined) =>
     plan && hasContent(plan)
-      ? `${plural(plan.subjects.length, 'subject')}, ${plural(plan.todos.length, 'to-do')}`
+      ? `${plural(plan.subjects.length, 'subject')}, ${plural(plan.todos.length, 'task')}`
       : 'Empty'
   const run = (work: () => Promise<void>) => {
     setBusy(true)
