@@ -71,7 +71,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <input
                 type="radio"
                 name="theme"
-                className="size-5 accent-ink"
+                className="size-5"
                 checked={theme === value}
                 onChange={() => {
                   setTheme(value)
@@ -181,8 +181,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           }}
           onClose={() => setClearing(false)}
         >
-          This removes your subjects, schedule, to-dos, homework, study history and settings from {where}. It can't be undone,
-          so export a copy first if you might want it back.
+          This removes your subjects, schedule, to-dos, homework, study history and settings from {where}. It can't be
+          undone, so export a copy first if you might want it back.
         </ConfirmDialog>
       )}
     </Dialog>

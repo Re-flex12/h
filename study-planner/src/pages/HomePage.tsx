@@ -7,9 +7,15 @@ import { useAccount } from '../state/account'
 import { useAppState } from '../state/store'
 
 const STEPS = [
-  { title: 'Add your exams', text: 'List your subjects, their dates and the topics in each. Rate every topic weak, okay or strong.' },
-  { title: 'Say when you can study', text: 'Set the minutes you really have on each day of the week. Days off count too.' },
-  { title: 'Open Today and start', text: 'You get two or three short sessions a day. If you miss some, they move to another day.' },
+  {
+    title: 'Add your exams',
+    text: 'List the topics for each one and mark them weak, okay or strong. Weak ones get more time.',
+  },
+  { title: 'Say when you can study', text: 'Be realistic. Days off are fine.' },
+  {
+    title: "Do today's list",
+    text: "It's usually two or three short sessions. If you miss one, it moves to another day.",
+  },
 ]
 
 const EXAMPLE: { colour: Colour; subject: string; topic: string }[] = [
@@ -26,63 +32,48 @@ export function HomePage() {
   if (hasContent(data) || status === 'user') return <Navigate to="/dashboard" replace />
 
   return (
-    <>
-      <section className="grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:py-8">
-        <div>
-          <h1 className="text-[2.6rem] leading-[1.08] font-extrabold tracking-tight sm:text-6xl">
-            Know exactly what to study <span className="highlight">today.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-xl text-soft">
-            Tell us your exams, topics and free time, and we'll turn them into a short list of study sessions for each
-            day.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/planner" className="btn btn-main px-6 text-lg">
-              Plan my studying
-            </Link>
-            <Link to="/signup" className="btn px-6 text-lg">
-              Create an account
-            </Link>
-          </div>
-          <p className="mt-3 text-soft">You can start without an account and add one later.</p>
+    <div className="grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:gap-20 lg:pt-6">
+      <div className="max-w-xl">
+        <h1 className="text-[2.25rem] leading-tight sm:text-[2.75rem]">Know exactly what to study today</h1>
+        <p className="mt-4 text-xl text-soft">
+          Put in your exams, what you need to cover and how much time you've got. You'll get a short list to work
+          through each day.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link to="/planner" className="btn btn-main px-5">
+            Plan my studying
+          </Link>
+          <Link to="/signup" className="btn-text">
+            Create an account
+          </Link>
         </div>
+        <p className="mt-2 text-base text-soft">You don't need an account to start.</p>
 
-        <figure className="mx-auto w-full max-w-sm lg:max-w-none">
-          <div className="rounded-xl border-2 border-ink bg-card">
-            <p className="border-b-2 border-ink px-5 py-3 font-display text-2xl font-bold">Tuesday</p>
-            <ol className="divide-y divide-line px-5">
-              {EXAMPLE.map((s, i) => (
-                <li key={s.subject} className="flex items-center justify-between gap-3 py-4">
-                  <div>
-                    <SubjectName name={s.subject} colour={s.colour} className="text-base text-soft" />
-                    <p className="font-semibold">
-                      {i === 0 ? <span className="highlight">{s.topic}</span> : s.topic}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-soft">25 min</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <figcaption className="mt-2 text-base text-soft">An example day. Start with the highlighted one.</figcaption>
-        </figure>
-      </section>
-
-      <section aria-labelledby="how" className="mt-16 border-t border-line pt-10">
-        <h2 id="how" className="text-3xl">
-          How it works
-        </h2>
-        <ol className="mt-6 grid gap-8 md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title}>
-              <h3 className="text-xl">
-                {i + 1}. {step.title}
-              </h3>
-              <p className="mt-1 text-soft">{step.text}</p>
+        <h2 className="mt-14 text-2xl">How it works</h2>
+        <ol className="mt-3 list-decimal space-y-3 pl-5 marker:text-soft">
+          {STEPS.map((step) => (
+            <li key={step.title} className="pl-1">
+              <h3 className="text-lg">{step.title}</h3>
+              <p className="text-soft">{step.text}</p>
             </li>
           ))}
         </ol>
-      </section>
-    </>
+      </div>
+
+      <figure className="max-w-sm lg:pt-3">
+        <figcaption className="border-b border-line pb-2 text-soft">What a Tuesday might look like</figcaption>
+        <ul>
+          {EXAMPLE.map((s) => (
+            <li key={s.subject} className="flex items-baseline justify-between gap-3 border-b border-line py-3">
+              <span>
+                <span className="block">{s.topic}</span>
+                <SubjectName name={s.subject} colour={s.colour} className="text-base text-soft" />
+              </span>
+              <span className="shrink-0 text-base text-soft">25 min</span>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </div>
   )
 }

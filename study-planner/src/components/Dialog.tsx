@@ -38,7 +38,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         if (onClose) onClose()
         else ref.current.showModal()
       }}
-      className="m-auto max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-line bg-card p-5 text-ink sm:p-6"
+      className="m-auto max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-line bg-page p-5 text-ink sm:p-6"
     >
       <h2 id={titleId} className="text-2xl">
         {title}

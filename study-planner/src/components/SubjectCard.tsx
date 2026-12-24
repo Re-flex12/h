@@ -29,6 +29,8 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
   const { today } = useAppState()
   const [editing, setEditing] = useState<'subject' | string | null>(null)
   const [deleting, setDeleting] = useState<'subject' | string | null>(null)
+  // Open for a new subject, since topics come next. Otherwise out of the way.
+  const [adding, setAdding] = useState(isNew)
   const card = useRef<HTMLElement>(null)
   const returnTo = useRef<string | null>(null)
   const days = daysBetween(today, subject.examDate)
@@ -46,12 +48,13 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
   }
 
   return (
-    <article id={`subject-${subject.id}`} ref={card} aria-label={subject.name} tabIndex={-1} className="card p-4 sm:p-5">
+    <article id={`subject-${subject.id}`} ref={card} aria-label={subject.name} tabIndex={-1} className="py-5">
       {editing === 'subject' ? (
         <SubjectForm
           today={today}
           initial={subject}
           onCancel={() => setEditing(null)}
+          onDelete={() => setDeleting('subject')}
           onSave={(fields) => {
             updateSubject(subject.id, (s) => ({ ...s, ...fields }))
             setEditing(null)
@@ -67,7 +70,7 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
               {formatDate(subject.examDate)} · {countdown(days)}
             </p>
           </div>
-          <div className="-mx-2 flex">
+          <div className="-mr-2">
             <button
               type="button"
               data-edit="subject"
@@ -76,14 +79,6 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
               onClick={() => edit('subject')}
             >
               Edit
-            </button>
-            <button
-              type="button"
-              className="btn-text"
-              aria-label={`Delete ${subject.name}`}
-              onClick={() => setDeleting('subject')}
-            >
-              Delete
             </button>
           </div>
         </div>
@@ -95,15 +90,16 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
       )}
 
       {subject.topics.length > 0 ? (
-        <ul className="mt-3 divide-y divide-line border-y border-line">
+        <ul className="mt-2">
           {subject.topics.map((topic) => (
-            <li key={topic.id} className="py-1.5">
+            <li key={topic.id} className={editing === topic.id ? 'py-3' : ''}>
               {editing === topic.id ? (
                 <TopicForm
                   subjectName={subject.name}
                   initial={topic}
                   autoFocus
                   onCancel={() => setEditing(null)}
+                  onDelete={() => setDeleting(topic.id)}
                   onSave={(fields) => {
                     updateSubject(subject.id, (s) => ({
                       ...s,
@@ -115,9 +111,10 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
               ) : (
                 <div className="flex items-center justify-between gap-2">
                   <p className="min-w-0 break-words">
-                    {topic.name} <span className="text-base text-soft">· {STRENGTH_LABEL[topic.strength]}</span>
+                    {topic.name}{' '}
+                    <span className="ml-1 text-base text-soft">{STRENGTH_LABEL[topic.strength].toLowerCase()}</span>
                   </p>
-                  <div className="flex shrink-0">
+                  <div className="-mr-2 shrink-0">
                     <button
                       type="button"
                       data-edit={topic.id}
@@ -127,14 +124,6 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
                     >
                       Edit
                     </button>
-                    <button
-                      type="button"
-                      className="btn-text -mr-2 text-base"
-                      aria-label={`Delete ${topic.name}`}
-                      onClick={() => setDeleting(topic.id)}
-                    >
-                      Delete
-                    </button>
                   </div>
                 </div>
               )}
@@ -142,23 +131,37 @@ export function SubjectCard({ subject, isNew }: { subject: Subject; isNew: boole
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-soft">
-          Add the topics you need to cover. Chapter titles or headings from your syllabus work well.
-        </p>
+        <p className="mt-2 text-soft">No topics yet. Chapter titles from your syllabus are a good start.</p>
       )}
 
-      <div className="mt-4">
-        <TopicForm
-          subjectName={subject.name}
-          autoFocus={isNew}
-          onSave={(fields) =>
-            updateSubject(subject.id, (s) => ({
-              ...s,
-              topics: [...s.topics, { id: crypto.randomUUID(), ...fields }],
-            }))
-          }
-        />
-      </div>
+      {adding ? (
+        <div className="mt-3">
+          <TopicForm
+            subjectName={subject.name}
+            autoFocus
+            onCancel={() => {
+              setAdding(false)
+              focusSoon(() => card.current?.querySelector('[data-add]') ?? null)
+            }}
+            onSave={(fields) =>
+              updateSubject(subject.id, (s) => ({
+                ...s,
+                topics: [...s.topics, { id: crypto.randomUUID(), ...fields }],
+              }))
+            }
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          data-add=""
+          className="btn-text -ml-2"
+          aria-label={`Add topics to ${subject.name}`}
+          onClick={() => setAdding(true)}
+        >
+          Add topics
+        </button>
+      )}
 
       {deleting === 'subject' && (
         <ConfirmDialog

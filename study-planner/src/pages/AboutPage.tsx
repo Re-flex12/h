@@ -6,16 +6,16 @@ export function AboutPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-4xl">About</h1>
-      <div className="mt-5 space-y-4 text-lg">
+      <div className="mt-4 space-y-4">
         <p>Hi, my name's Hamza.</p>
         <p>
           I wanted to create a tool for effective studying. When you have a few exams coming up, working out what to do
-          first can feel harder than the studying itself, and it's easy to spend your time planning, or worrying, and not
-          get much done.
+          first can feel harder than the studying itself, and it's easy to spend your time planning, or worrying, and
+          not get much done.
         </p>
         <p>
-          So this planner makes that decision for you. You tell it your exams, your topics and how much time you have. It
-          gives you a short list for today, spends more time on the topics you find hard, and brings them back on
+          So this planner makes that decision for you. You tell it your exams, your topics and how much time you have.
+          It gives you a short list for today, spends more time on the topics you find hard, and brings them back on
           different days so they stick.
         </p>
         <p>
@@ -24,7 +24,7 @@ export function AboutPage() {
         </p>
         <p>I hope it helps you sit down, start, and feel a bit calmer about what's ahead. Good luck!</p>
       </div>
-      <Link to="/planner" className="btn btn-main mt-8">
+      <Link to="/planner" className="btn mt-8">
         Plan my studying
       </Link>
     </div>

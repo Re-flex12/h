@@ -62,8 +62,8 @@ export function TermsPage() {
       </p>
       <h2>Your content</h2>
       <p>
-        Your subjects, topics, to-dos, homework and study history belong to you. We only store and process them to provide the
-        planner to you. The site's own design, code and guides belong to us.
+        Your subjects, topics, to-dos, homework and study history belong to you. We only store and process them to
+        provide the planner to you. The site's own design, code and guides belong to us.
       </p>
       <h2>Availability</h2>
       <p>
@@ -73,9 +73,9 @@ export function TermsPage() {
       </p>
       <h2>Our responsibility to you</h2>
       <p>
-        As far as the law allows, we aren't responsible for indirect losses, or for losses from relying on the schedule or
-        from lost data. Nothing in these terms limits responsibility that can't legally be limited, or takes away your
-        rights as a consumer.
+        As far as the law allows, we aren't responsible for indirect losses, or for losses from relying on the schedule
+        or from lost data. Nothing in these terms limits responsibility that can't legally be limited, or takes away
+        your rights as a consumer.
       </p>
       <h2>Changes and ending</h2>
       <p>
@@ -100,8 +100,8 @@ export function PrivacyPage() {
       </p>
       <h2>Without an account</h2>
       <p>
-        Your plan, to-dos, homework and settings stay in your browser. They aren't sent to us. Clearing your browser's data deletes
-        them.
+        Your plan, to-dos, homework and settings stay in your browser. They aren't sent to us. Clearing your browser's
+        data deletes them.
       </p>
       <h2>With an account</h2>
       <p>We store:</p>
@@ -110,10 +110,13 @@ export function PrivacyPage() {
         <li>your plan: subjects, exam dates, topics, study times, schedule, to-dos, homework and study history</li>
         <li>which version of the terms you accepted, and when</li>
         <li>
-          technical records such as log-in times, IP address and browser type, kept by our account provider for security.
+          technical records such as log-in times, IP address and browser type, kept by our account provider for
+          security.
         </li>
       </ul>
-      <p>Please don't put sensitive personal information in topic names, to-dos or homework. The planner doesn't need it.</p>
+      <p>
+        Please don't put sensitive personal information in topic names, to-dos or homework. The planner doesn't need it.
+      </p>
       <h2>Why we use it</h2>
       <p>
         We use this data to run your account, sync your plan between devices, keep accounts secure and send essential
@@ -125,21 +128,21 @@ export function PrivacyPage() {
         <a href="https://supabase.com/privacy" className="link">
           Supabase
         </a>{' '}
-        in {LEGAL.dataRegion}. The company that hosts this website also receives your IP address when you load a page, as
-        with any site. Our providers may process some data in other countries, using the legal safeguards that apply.
+        in {LEGAL.dataRegion}. The company that hosts this website also receives your IP address when you load a page,
+        as with any site. Our providers may process some data in other countries, using the legal safeguards that apply.
         Otherwise we only share data if the law requires it.
       </p>
       <h2>How long we keep it</h2>
       <p>
-        We keep it for as long as you have an account. If you delete your account, your account and plan are removed from
-        our database straight away. Copies in our providers' backups and security logs are deleted later, on their normal
-        schedule.
+        We keep it for as long as you have an account. If you delete your account, your account and plan are removed
+        from our database straight away. Copies in our providers' backups and security logs are deleted later, on their
+        normal schedule.
       </p>
       <h2>Your choices</h2>
       <p>
-        You can export your plan or clear it in Settings, and delete your account on the Account page. Depending on where
-        you live, you may also have the right to see, correct, move or limit the use of your data, and to complain to a
-        data protection authority. Email us and we'll help.
+        You can export your plan or clear it in Settings, and delete your account on the Account page. Depending on
+        where you live, you may also have the right to see, correct, move or limit the use of your data, and to complain
+        to a data protection authority. Email us and we'll help.
       </p>
       <h2>Children</h2>
       <p>

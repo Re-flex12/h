@@ -33,10 +33,10 @@ export const FormError = ({ message }: { message: string }) => (
 function AuthPage({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   usePageTitle(title)
   return (
-    <div className="mx-auto max-w-md">
+    <div className="max-w-md">
       <h1 className="text-4xl">{title}</h1>
       {intro && <p className="mt-2 text-soft">{intro}</p>}
-      <div className="card mt-6 p-5 sm:p-6">{children}</div>
+      <div className="mt-6">{children}</div>
     </div>
   )
 }
@@ -107,7 +107,7 @@ export function PasswordField({
 function Checkbox({ children }: { children: ReactNode }) {
   return (
     <label className="flex items-start gap-3 py-1">
-      <input type="checkbox" required className="mt-1 size-5 shrink-0 accent-ink" />
+      <input type="checkbox" required className="mt-1 size-5 shrink-0" />
       <span>{children}</span>
     </label>
   )

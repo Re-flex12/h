@@ -10,9 +10,10 @@ interface Props {
   autoFocus?: boolean
   onSave: (fields: TopicFields) => void
   onCancel?: () => void
+  onDelete?: () => void
 }
 
-export function TopicForm({ subjectName, initial, autoFocus, onSave, onCancel }: Props) {
+export function TopicForm({ subjectName, initial, autoFocus, onSave, onCancel, onDelete }: Props) {
   const id = useId()
   const nameInput = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(initial?.name ?? '')
@@ -78,12 +79,22 @@ export function TopicForm({ subjectName, initial, autoFocus, onSave, onCancel }:
           {initial ? 'Save' : 'Add'}
           <span className="sr-only"> topic</span>
         </button>
-        {onCancel && (
+        {!initial && onCancel && (
           <button type="button" className="btn-text" onClick={onCancel}>
-            Cancel
+            Done
           </button>
         )}
       </div>
+      {initial && (
+        <div className="col-span-full -mx-2 -mt-2 flex">
+          <button type="button" className="btn-text" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="button" className="btn-text" onClick={onDelete}>
+            Delete topic
+          </button>
+        </div>
+      )}
       {error && (
         <p id={`${id}-error`} role="alert" className="col-span-full text-base font-semibold">
           Enter a topic name.

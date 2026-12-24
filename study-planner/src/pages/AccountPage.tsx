@@ -46,7 +46,7 @@ export function AccountPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-4xl">Account</h1>
-      <div className="card mt-6 divide-y divide-line px-5">
+      <div className="mt-4 divide-y divide-line">
         <section className="py-5">
           <p className="break-words">
             Logged in as <strong>{account.email}</strong>

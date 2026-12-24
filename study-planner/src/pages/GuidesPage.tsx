@@ -7,16 +7,16 @@ export function GuidesPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-4xl">Guides</h1>
-      <p className="mt-2 text-soft">Short reads on how to study, for when you know what to study.</p>
-      <ul className="mt-6 divide-y divide-line border-y border-line">
+      <p className="mt-2 text-soft">Four short reads on how to study.</p>
+      <ul className="mt-6 space-y-6">
         {GUIDES.map((g) => (
-          <li key={g.slug} className="py-5">
-            <h2 className="text-2xl">
+          <li key={g.slug}>
+            <h2 className="text-xl">
               <Link to={`/guides/${g.slug}`} className="link">
                 {g.title}
               </Link>
             </h2>
-            <p className="mt-2 text-soft">{g.summary}</p>
+            <p className="mt-0.5 text-soft">{g.summary}</p>
           </li>
         ))}
       </ul>

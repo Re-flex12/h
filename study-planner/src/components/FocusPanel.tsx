@@ -82,9 +82,9 @@ export function FocusPanel({ session, subject, topic, timer, onFinish }: Props) 
   }
 
   return (
-    <section aria-labelledby="focus-title" className="rounded-xl border-2 border-ink bg-card p-5 sm:p-8">
+    <section aria-labelledby="focus-title" className="panel p-5 sm:p-7">
       <SubjectName name={subject.name} colour={subject.colour} className="text-soft" />
-      <h2 id="focus-title" className="mt-1 text-3xl break-words">
+      <h2 id="focus-title" className="text-3xl break-words">
         {topic.name}
       </h2>
 
@@ -102,7 +102,7 @@ export function FocusPanel({ session, subject, topic, timer, onFinish }: Props) 
           <p
             role="timer"
             aria-label="Time left"
-            className="my-4 font-display text-[clamp(4.5rem,26vw,8rem)] leading-none font-extrabold tabular-nums"
+            className="my-4 text-[clamp(4rem,22vw,6rem)] leading-none font-light tabular-nums"
           >
             {validLength || timer ? clock : '--:--'}
           </p>
@@ -156,7 +156,7 @@ export function FocusPanel({ session, subject, topic, timer, onFinish }: Props) 
             {/* One button that changes label, so keyboard focus stays put. */}
             <button
               type="button"
-              className="btn btn-main min-w-32 text-lg"
+              className="btn btn-main min-w-28"
               disabled={!timer && !validLength}
               onClick={() => {
                 if (!timer) start()
@@ -179,7 +179,7 @@ export function FocusPanel({ session, subject, topic, timer, onFinish }: Props) 
             )}
             <button
               type="button"
-              className="btn-text"
+              className="btn-text px-0"
               onClick={() => {
                 setTimer((t) => pauseTimer(t, Date.now()))
                 setReviewing(true)
@@ -220,11 +220,11 @@ function Review({ timeUp, initialMinutes, onBack, onFinish }: ReviewProps) {
           <button
             key={o.value}
             type="button"
-            className="btn flex-col items-start gap-0! py-3 text-left"
+            className="btn bg-page flex-col items-start gap-0! py-3 text-left"
             disabled={!valid}
             onClick={() => onFinish(o.value, value)}
           >
-            <span className="text-lg">{o.label}</span>
+            <span>{o.label}</span>
             <span className="text-base font-normal text-soft">{o.detail}</span>
           </button>
         ))}

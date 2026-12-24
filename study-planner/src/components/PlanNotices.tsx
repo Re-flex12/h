@@ -9,7 +9,7 @@ function RolledNotice() {
   if (!rolled) return null
   const { moved, unplaced, closed } = rolled
   return (
-    <div role="status" className="card mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
+    <div role="status" className="panel mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
       <div>
         {moved > 0 && (
           <p>
@@ -41,7 +41,7 @@ function ShortfallNotice() {
   const noTime = data.availability.every((minutes) => minutes < data.sessionMinutes)
 
   return (
-    <section aria-labelledby="shortfall-title" className="mb-6 rounded-xl border-2 border-ink bg-mark-soft p-4 sm:p-5">
+    <section aria-labelledby="shortfall-title" className="panel mb-8 p-4 sm:p-5">
       <h2 id="shortfall-title" className="text-xl">
         {noTime
           ? 'Add some study time to get a schedule'
@@ -53,7 +53,7 @@ function ShortfallNotice() {
           : `There isn't enough time before your ${joinNames(subjects)} ${subjects.length === 1 ? 'exam' : 'exams'} for everything. You're about ${formatMinutes(total * data.sessionMinutes)} short.`}
       </p>
       <details className="mt-2">
-        <summary className="min-h-11 cursor-pointer py-2 font-semibold">See which topics are affected</summary>
+        <summary className="min-h-11 cursor-pointer py-2">See which topics are affected</summary>
         <ul className="list-disc pl-5">
           {shortfall.map(({ subject, topic, count }) => (
             <li key={topic.id}>

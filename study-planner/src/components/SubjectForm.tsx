@@ -12,9 +12,19 @@ interface Props {
   submitLabel?: string
   onSave: (fields: SubjectFields) => void
   onCancel?: () => void
+  onDelete?: () => void
 }
 
-export function SubjectForm({ today, initial, suggestedColour = 'blue', nameLabel = 'Subject name', submitLabel = 'Add subject', onSave, onCancel }: Props) {
+export function SubjectForm({
+  today,
+  initial,
+  suggestedColour = 'blue',
+  nameLabel = 'Subject name',
+  submitLabel = 'Add subject',
+  onSave,
+  onCancel,
+  onDelete,
+}: Props) {
   const id = useId()
   const [name, setName] = useState(initial?.name ?? '')
   const [colour, setColour] = useState<Colour>(initial?.colour ?? suggestedColour)
@@ -95,13 +105,13 @@ export function SubjectForm({ today, initial, suggestedColour = 'blue', nameLabe
                 aria-label={c}
                 checked={colour === c}
                 onChange={() => setColour(c)}
-                className="peer size-8 appearance-none rounded-lg"
+                className="peer size-7 appearance-none rounded-full"
                 style={{ background: `var(--s-${c})` }}
               />
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="pointer-events-none absolute size-5 fill-none stroke-card stroke-[4] opacity-0 peer-checked:opacity-100"
+                className="pointer-events-none absolute size-4 fill-none stroke-page stroke-[3.5] opacity-0 peer-checked:opacity-100"
               >
                 <path d="m5 13 4 4L19 7" />
               </svg>
@@ -116,6 +126,11 @@ export function SubjectForm({ today, initial, suggestedColour = 'blue', nameLabe
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel}>
             Cancel
+          </button>
+        )}
+        {onDelete && (
+          <button type="button" className="btn-text sm:ml-auto" onClick={onDelete}>
+            Delete subject
           </button>
         )}
       </div>

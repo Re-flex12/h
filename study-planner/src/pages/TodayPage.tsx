@@ -39,14 +39,16 @@ export function TodayPage() {
   const current = data.timer?.session ?? todays.find((s) => s.id === selected) ?? todays[0]
   const details = current && find(current)
   // Leave out the session in the panel; after a rebuild it may only match by topic.
-  const inPanel =
-    todays.find((s) => s.id === current?.id) ?? todays.find((s) => s.topicId === current?.topicId)
+  const inPanel = todays.find((s) => s.id === current?.id) ?? todays.find((s) => s.topicId === current?.topicId)
   const others = todays.filter((s) => s !== inPanel)
   const doneToday = data.log.filter((e) => e.date === today)
 
   function finish(session: PlannedSession, topicName: string, answer: SessionResult) {
     const after = finishSession(data, session, { ...answer, id: crypto.randomUUID() }, today)
-    const next = after.sessions.filter((s) => s.topicId === session.topicId).map((s) => s.date).sort()[0]
+    const next = after.sessions
+      .filter((s) => s.topicId === session.topicId)
+      .map((s) => s.date)
+      .sort()[0]
     const when = next === undefined ? null : relativeDay(next, today)
     const day = when === 'Today' || when === 'Tomorrow' ? when.toLowerCase() : when && `on ${when}`
     const messages = {
@@ -65,10 +67,8 @@ export function TodayPage() {
 
   return (
     <>
-      <h1 className="text-4xl">
-        <span className="highlight">Today</span>
-      </h1>
-      <p className="mt-2 mb-6 text-soft">
+      <h1 className="text-4xl">Today</h1>
+      <p className="mt-1 mb-6 text-soft">
         {formatDate(today, 'long')}
         {todays.length > 0 &&
           ` · ${plural(todays.length, 'session')} to do, ${formatMinutes(todays.reduce((sum, s) => sum + s.minutes, 0))}`}
@@ -76,10 +76,10 @@ export function TodayPage() {
       </p>
 
       {data.subjects.length === 0 ? (
-        <div className="card max-w-2xl p-6">
-          <h2 className="text-2xl">Let's work out where to start</h2>
+        <div className="max-w-xl">
+          <h2 className="text-2xl">Nothing here yet</h2>
           <p className="mt-2 text-soft">
-            Add your first exam and a few topics. As soon as you do, today's sessions will be waiting here.
+            Add an exam and a few topics in the planner, and today's sessions will show up here.
           </p>
           <Link to="/planner" className="btn btn-main mt-5">
             Plan my studying
@@ -88,14 +88,14 @@ export function TodayPage() {
       ) : (
         <>
           <PlanNotices />
-          <div className="grid gap-8 lg:grid-cols-[1.7fr_1fr] lg:items-start">
+          <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-14 lg:items-start">
             <div className="min-w-0 space-y-6">
               {finished && (
                 <div
                   ref={result}
                   tabIndex={-1}
                   role="status"
-                  className="card flex flex-wrap items-center justify-between gap-x-4 p-4"
+                  className="panel flex flex-wrap items-center justify-between gap-x-4 p-4"
                 >
                   <p>{finished.message}</p>
                   {data === finished.after && (
@@ -128,17 +128,17 @@ export function TodayPage() {
 
               {others.length > 0 && (
                 <section aria-labelledby="next-title">
-                  <h2 id="next-title" className="text-xl">
+                  <h2 id="next-title" className="section-title">
                     Also today
                   </h2>
-                  <ul className="card mt-3 divide-y divide-line px-4">
+                  <ul className="mt-1">
                     {others.map((session) => {
                       const d = find(session)
                       return (
                         d && (
                           <li key={session.id} className="flex items-center justify-between gap-3 py-3">
                             <div className="min-w-0">
-                              <p className="font-semibold break-words">{d.topic.name}</p>
+                              <p className="break-words">{d.topic.name}</p>
                               <p className="text-base text-soft">
                                 <SubjectName name={d.subject.name} colour={d.subject.colour} /> · {session.minutes} min
                               </p>
@@ -146,7 +146,7 @@ export function TodayPage() {
                             {!data.timer && (
                               <button
                                 type="button"
-                                className="btn shrink-0"
+                                className="btn-text -mr-2 shrink-0"
                                 aria-label={`Do this now: ${d.topic.name}`}
                                 onClick={() => {
                                   setSelected(session.id)
@@ -176,7 +176,8 @@ function NothingToday({ done }: { done: boolean }) {
   const { data, today } = useAppState()
   const nextDate = data.sessions.map((s) => s.date).sort()[0]
   const open = data.subjects.filter((s) => !isExamClosed(s, today))
-  const upcoming = nextDate !== undefined && `Your next sessions are ${relativeDay(nextDate, today).replace('Tomorrow', 'tomorrow')}.`
+  const upcoming =
+    nextDate !== undefined && `Your next sessions are ${relativeDay(nextDate, today).replace('Tomorrow', 'tomorrow')}.`
 
   let title = 'Nothing planned for today'
   let text = upcoming || ''
@@ -199,7 +200,7 @@ function NothingToday({ done }: { done: boolean }) {
   }
 
   return (
-    <div className="card p-6">
+    <div>
       <h2 className="text-2xl">{title}</h2>
       <p className="mt-2 text-soft">{text}</p>
       <Link to="/planner" className="btn mt-5">

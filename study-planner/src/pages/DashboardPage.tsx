@@ -18,15 +18,14 @@ export function DashboardPage() {
   const { today } = useAppState()
   return (
     <>
-      <header className="mb-8">
-        <h1 className="sr-only">Dashboard</h1>
+      <header className="mb-9">
         <Clock />
-        <p className="mt-2 font-quote text-lg text-soft italic">{quoteFor(today)}</p>
+        <p className="mt-1 font-quote text-soft italic">{quoteFor(today)}</p>
       </header>
       <PlanNotices />
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+      <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:items-start">
         <TodayAndTodos />
-        <div className="grid min-w-0 gap-8">
+        <div className="grid min-w-0 gap-12">
           <Homework />
           <UpcomingExams />
         </div>
@@ -42,20 +41,21 @@ function Clock() {
     const interval = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(interval)
   }, [])
+  const time = now.toLocaleTimeString(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: timeZone ?? undefined,
+  })
   return (
-    <p className="flex flex-wrap items-baseline gap-x-4 font-display font-bold">
-      <time className="text-5xl tabular-nums">
-        {now.toLocaleTimeString(undefined, {
-          hour: 'numeric',
-          minute: '2-digit',
-          timeZone: timeZone ?? undefined,
-        })}
-      </time>
-      <time dateTime={today} className="text-xl">
-        {formatDate(today, 'long')}
-      </time>
-      {timeZone && <span className="font-sans text-base font-normal text-soft">{cityOf(timeZone)} time</span>}
-    </p>
+    <div className="flex flex-wrap items-baseline gap-x-3">
+      <h1 className="text-4xl">
+        <time dateTime={today}>{formatDate(today, 'long')}</time>
+      </h1>
+      <p className="text-2xl text-soft tabular-nums">
+        <time>{time}</time>
+        {timeZone && <span className="text-base"> {cityOf(timeZone)}</span>}
+      </p>
+    </div>
   )
 }
 
@@ -64,64 +64,61 @@ function TodayAndTodos() {
   const sessions = data.sessions.filter((s) => s.date === today)
 
   return (
-    <section aria-labelledby="todo-title" className="card min-w-0 p-5">
-      <h2 id="todo-title" className="text-2xl">
-        <span className="highlight">To do</span>
-      </h2>
-
-      <h3 className="mt-5 flex items-baseline justify-between gap-3 text-lg">
-        Today's study sessions
-        {sessions.length > 0 && (
-          <span className="font-sans text-base font-normal text-soft">
-            {formatMinutes(sessions.reduce((sum, s) => sum + s.minutes, 0))}
-          </span>
-        )}
-      </h3>
-      {sessions.length > 0 ? (
-        <>
-          <ul className="mt-1 divide-y divide-line">
-            {sessions.map((session) => {
-              const subject = data.subjects.find((s) => s.id === session.subjectId)
-              const topic = subject?.topics.find((t) => t.id === session.topicId)
-              return (
-                subject &&
-                topic && (
-                  <li key={session.id} className="flex items-baseline justify-between gap-3 py-2">
-                    <span className="min-w-0">
-                      <span className="block font-semibold break-words">{topic.name}</span>
-                      <SubjectName name={subject.name} colour={subject.colour} className="text-base text-soft" />
-                    </span>
-                    <span className="shrink-0 text-base text-soft">{session.minutes} min</span>
-                  </li>
+    <div className="min-w-0 space-y-12">
+      <section aria-labelledby="sessions-title">
+        <h2 id="sessions-title" className="section-title flex items-baseline justify-between gap-3">
+          Study today
+          {sessions.length > 0 && (
+            <span className="text-base font-normal text-soft">
+              {formatMinutes(sessions.reduce((sum, s) => sum + s.minutes, 0))}
+            </span>
+          )}
+        </h2>
+        {sessions.length > 0 ? (
+          <>
+            <ul className="mt-2">
+              {sessions.map((session) => {
+                const subject = data.subjects.find((s) => s.id === session.subjectId)
+                const topic = subject?.topics.find((t) => t.id === session.topicId)
+                return (
+                  subject &&
+                  topic && (
+                    <li key={session.id} className="flex items-baseline justify-between gap-3 py-2">
+                      <span className="min-w-0">
+                        <span className="block break-words">{topic.name}</span>
+                        <SubjectName name={subject.name} colour={subject.colour} className="text-base text-soft" />
+                      </span>
+                      <span className="shrink-0 text-base text-soft">{session.minutes} min</span>
+                    </li>
+                  )
                 )
-              )
-            })}
-          </ul>
-          <Link to="/today" className="btn btn-main mt-3">
-            Start studying
-          </Link>
-        </>
-      ) : (
-        <NoSessions />
-      )}
-
-      <h3 className="mt-7 text-lg">Your own list</h3>
-      <TaskList
-        list="todo"
-        name="to-do"
-        empty="Anything else you need to remember, like printing notes or emailing a teacher."
-      />
-    </section>
+              })}
+            </ul>
+            <Link to="/today" className="btn btn-main mt-3">
+              Start
+            </Link>
+          </>
+        ) : (
+          <NoSessions />
+        )}
+      </section>
+      <section aria-labelledby="todo-title">
+        <h2 id="todo-title" className="section-title">
+          To do
+        </h2>
+        <TaskList list="todo" name="to-do" empty="Nothing on your list." />
+      </section>
+    </div>
   )
 }
 
 function Homework() {
   return (
-    <section aria-labelledby="homework-title" className="card min-w-0 p-5">
-      <h2 id="homework-title" className="text-2xl">
+    <section aria-labelledby="homework-title" className="min-w-0">
+      <h2 id="homework-title" className="section-title">
         Homework
       </h2>
-      <TaskList list="homework" name="homework" empty="Nothing due. Add homework when you get it, with its due date." />
+      <TaskList list="homework" name="homework" empty="Nothing due." />
     </section>
   )
 }
@@ -138,7 +135,7 @@ function NoSessions() {
   else if (data.subjects.length > 0) message = 'Nothing planned. Add topics to an exam to get study sessions.'
   return (
     <>
-      <p className="mt-1 text-soft">{message}</p>
+      <p className="mt-3 text-soft">{message}</p>
       <Link to="/planner" className="btn mt-3">
         Open the planner
       </Link>
@@ -150,44 +147,42 @@ function UpcomingExams() {
   const { data, today } = useAppState()
   const [adding, setAdding] = useState(false)
   const addButton = useRef<HTMLButtonElement>(null)
-  const exams = data.subjects
-    .filter((s) => s.examDate >= today)
-    .sort((a, b) => a.examDate.localeCompare(b.examDate))
+  const exams = data.subjects.filter((s) => s.examDate >= today).sort((a, b) => a.examDate.localeCompare(b.examDate))
   const close = () => {
     setAdding(false)
     requestAnimationFrame(() => addButton.current?.focus())
   }
 
   return (
-    <section aria-labelledby="upcoming-title" className="card min-w-0 p-5">
-      <h2 id="upcoming-title" className="text-2xl">
-        Upcoming exams
+    <section aria-labelledby="upcoming-title" className="min-w-0">
+      <h2 id="upcoming-title" className="section-title">
+        Exams
       </h2>
       {exams.length === 0 ? (
-        <p className="mt-2 text-soft">No exams yet. Add your next one to start the countdown.</p>
+        <p className="mt-3 text-soft">No exams yet.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-line">
+        <ul className="mt-2">
           {exams.map((s) => {
             const days = daysBetween(today, s.examDate)
             return (
-              <li key={s.id} className="flex items-baseline justify-between gap-3 py-3">
+              <li key={s.id} className="flex items-baseline justify-between gap-3 py-2">
                 <span className="min-w-0">
-                  <SubjectName name={s.name} colour={s.colour} className="font-semibold" />
-                  <span className="block pl-5 text-base text-soft">{formatDate(s.examDate)}</span>
+                  <SubjectName name={s.name} colour={s.colour} />
+                  <span className="block pl-[1.125rem] text-base text-soft">{formatDate(s.examDate)}</span>
                   {s.topics.length === 0 && days > 0 && (
-                    <Link to={`/planner#subject-${s.id}`} className="link ml-5 text-base">
+                    <Link to={`/planner#subject-${s.id}`} className="link ml-[1.125rem] text-base">
                       Add topics<span className="sr-only"> for {s.name}</span>
                     </Link>
                   )}
                 </span>
-                <strong className="shrink-0">{days === 0 ? 'Today' : plural(days, 'day')}</strong>
+                <span className="shrink-0">{days === 0 ? 'Today' : plural(days, 'day')}</span>
               </li>
             )
           })}
         </ul>
       )}
       {adding ? (
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="mt-4">
           <SubjectForm
             today={today}
             suggestedColour={nextColour(data.subjects)}
@@ -196,10 +191,7 @@ function UpcomingExams() {
             onCancel={close}
             onSave={(fields) => {
               updateData((d, day) =>
-                replan(
-                  { ...d, subjects: [...d.subjects, { id: crypto.randomUUID(), topics: [], ...fields }] },
-                  day,
-                ),
+                replan({ ...d, subjects: [...d.subjects, { id: crypto.randomUUID(), topics: [], ...fields }] }, day),
               )
               close()
             }}

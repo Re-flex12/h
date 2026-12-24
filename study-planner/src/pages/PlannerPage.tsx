@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { nextColour } from '../components/colours'
 import { PlanNotices } from '../components/PlanNotices'
 import { Schedule } from '../components/Schedule'
@@ -44,40 +44,43 @@ export function PlannerPage() {
   return (
     <>
       <h1 className="text-4xl">Planner</h1>
-      <p className="mt-2 mb-6 max-w-2xl text-soft">
-        Your schedule updates as you go, and everything is saved automatically.
-      </p>
-      <PlanNotices />
+      <div className="mt-6">
+        <PlanNotices />
+      </div>
 
-      <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-start">
-        <div className="min-w-0 space-y-10">
+      <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 lg:items-start">
+        <div className="min-w-0 space-y-12">
           <section id="subjects" tabIndex={-1} aria-labelledby="subjects-title">
-            <h2 id="subjects-title" className="text-2xl">
-              Subjects and topics
+            <h2 id="subjects-title" className="section-title">
+              Subjects
             </h2>
             {isEmpty ? (
-              <div className="card mt-4 p-4 sm:p-5">
-                <p className="mb-4 text-soft">Start with your nearest exam or deadline. You can add the others after.</p>
+              <div className="mt-4">
+                <p className="mb-4 text-soft">
+                  Start with your nearest exam or deadline. You can add the others after.
+                </p>
                 {form}
               </div>
             ) : (
-              <div className="mt-4 space-y-4">
+              <div className="divide-y divide-line">
                 {data.subjects.map((s) => (
                   <SubjectCard key={s.id} subject={s} isNew={s.id === newest} />
                 ))}
                 {adding ? (
-                  <div className="card p-4 sm:p-5">{form}</div>
+                  <div className="pt-5">{form}</div>
                 ) : (
-                  <button type="button" className="btn w-full sm:w-auto" onClick={() => setAdding(true)}>
-                    Add another subject
-                  </button>
+                  <div className="pt-4">
+                    <button type="button" className="btn" onClick={() => setAdding(true)}>
+                      Add another subject
+                    </button>
+                  </div>
                 )}
               </div>
             )}
           </section>
 
           <section id="study-time" tabIndex={-1} aria-labelledby="time-title">
-            <h2 id="time-title" className="mb-4 text-2xl">
+            <h2 id="time-title" className="section-title mb-4">
               Study time
             </h2>
             <StudyTime />
@@ -85,16 +88,9 @@ export function PlannerPage() {
         </div>
 
         <section aria-labelledby="schedule-title" className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="schedule-title" className="text-2xl">
-              Your schedule
-            </h2>
-            {data.sessions.length > 0 && (
-              <Link to="/today" className="btn btn-main">
-                Go to Today
-              </Link>
-            )}
-          </div>
+          <h2 id="schedule-title" className="section-title">
+            Your schedule
+          </h2>
           <Schedule />
         </section>
       </div>

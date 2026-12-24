@@ -1,21 +1,24 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/newsreader/wght-italic.css';
-@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/source-sans-3';
 
-/* Every colour is defined once here, as light-dark(light, dark). */
+/*
+ * Plain on purpose: one typeface, thin lines, lots of space. Boxes are only
+ * for things you type in or that sit on top of the page. The green is for
+ * things you can act on, so it isn't used as decoration.
+ *
+ * Every colour is defined once here, as light-dark(light, dark).
+ */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f5f6f8, #15181d);
-  --card: light-dark(#ffffff, #1e2229);
-  --ink: light-dark(#1b1f27, #eceef2);
-  --soft: light-dark(#515966, #aeb5c1);
-  --line: light-dark(#d9dde3, #353b46);
-  --field: light-dark(#7b8390, #7d8696);
-  --mark: light-dark(#ffd02e, #ffd02e);
-  --mark-soft: light-dark(#fff3c4, #3d3517);
-  --on-mark: #1b1f27;
-  --ring: light-dark(#1b1f27, #ffd02e);
+  --page: light-dark(#fdfdfc, #191a1a);
+  --panel: light-dark(#f3f4f1, #232524);
+  --ink: light-dark(#232624, #e6e7e4);
+  --soft: light-dark(#5f6561, #a7ada8);
+  --line: light-dark(#e2e4df, #343735);
+  --field: light-dark(#878d88, #7b827d);
+  --accent: light-dark(#1f5e47, #8fcbb0);
+  --on-accent: light-dark(#ffffff, #14211b);
 
   --s-blue: light-dark(#2f6fd6, #74a5f5);
   --s-green: light-dark(#3b8238, #7cc479);
@@ -34,35 +37,45 @@
 }
 
 @theme inline {
-  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-sans: 'Source Sans 3 Variable', system-ui, sans-serif;
   --font-quote: 'Newsreader Variable', Georgia, serif;
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  /* A quiet scale: headings are only a little larger than the text. */
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 1.875rem;
+
   --color-page: var(--page);
-  --color-card: var(--card);
+  --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-field: var(--field);
-  --color-mark: var(--mark);
-  --color-mark-soft: var(--mark-soft);
-  --color-on-mark: var(--on-mark);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
 }
 
 @layer base {
   html {
     background: var(--page);
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 1.5rem;
   }
   body {
-    @apply bg-page font-sans text-[1.0625rem] leading-relaxed text-ink antialiased;
+    @apply bg-page font-sans text-lg leading-normal text-ink;
   }
   h1,
   h2,
   h3 {
-    @apply font-display leading-tight font-bold text-balance;
+    @apply leading-snug font-semibold;
+  }
+  h1 {
+    @apply tracking-[-0.01em] text-balance;
   }
   :focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   main:focus-visible,
@@ -74,61 +87,74 @@
   label:has(input[type='radio']) {
     cursor: pointer;
   }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--accent);
+  }
   dialog::backdrop {
-    background: rgb(10 12 16 / 0.55);
+    background: rgb(20 24 22 / 0.4);
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-ink bg-card px-4 py-1.5 text-center font-semibold text-ink;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-field px-4 py-1.5 text-center font-medium text-ink;
   }
   .btn:hover:not(:disabled) {
-    @apply bg-mark-soft;
+    @apply bg-panel;
   }
   .btn-main {
-    @apply border-on-mark bg-mark text-on-mark;
+    @apply border-accent bg-accent text-on-accent;
   }
   .btn-main:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--mark), white 35%);
+    background: color-mix(in oklab, var(--accent), var(--ink) 25%);
   }
+  .btn:disabled {
+    @apply opacity-60;
+  }
+  /* A button that reads as text, for things you do less often. */
   .btn-text {
-    @apply inline-flex min-h-11 items-center rounded-lg px-2 font-semibold underline decoration-line decoration-2 underline-offset-4;
+    @apply inline-flex min-h-11 items-center px-2 text-accent;
   }
   .btn-text:hover {
-    @apply decoration-mark;
+    @apply underline underline-offset-4;
   }
   .input {
-    @apply min-h-11 w-full rounded-lg border border-field bg-card px-3 text-ink;
+    @apply min-h-11 w-full rounded-md border border-field bg-page px-3 text-ink;
   }
   .label {
-    @apply mb-1 block text-base font-semibold;
+    @apply mb-1 block text-base font-medium;
   }
-  .card {
-    @apply rounded-xl border border-line bg-card;
+  .panel {
+    @apply rounded-md bg-panel;
   }
   .link {
-    @apply font-semibold underline decoration-mark decoration-[3px] underline-offset-4 hover:bg-mark-soft;
+    @apply text-accent underline decoration-1 underline-offset-[3px] hover:decoration-2;
   }
-  /* The one flourish: a highlighter stroke through a word. */
-  .highlight {
-    background: linear-gradient(
-      178deg,
-      transparent 18%,
-      var(--mark) 19%,
-      var(--mark) 88%,
-      transparent 89%
-    );
-    color: var(--on-mark);
-    border-radius: 0.3em 0.1em 0.25em 0.1em;
-    padding: 0 0.14em;
-    margin: 0 -0.06em;
-    box-decoration-break: clone;
+  /* Section headings share one thin rule, like a ruled page. */
+  .section-title {
+    @apply border-b border-line pb-2 text-2xl;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .btn {
-    transition: background-color 120ms;
+  /* A tick box in the subject's own colour, passed in as --tick. */
+  .tick {
+    @apply grid size-5 shrink-0 appearance-none place-content-center rounded-[4px] border-2 bg-page;
+    border-color: var(--tick, var(--field));
+  }
+  .tick:checked {
+    background: var(--tick, var(--accent));
+    border-color: var(--tick, var(--accent));
+  }
+  .tick:checked::before {
+    content: '';
+    width: 0.3rem;
+    height: 0.6rem;
+    border: solid var(--page);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  @media (forced-colors: active) {
+    .tick {
+      appearance: auto;
+    }
   }
 }

@@ -12,7 +12,7 @@ const Icon = ({ children }: { children: ReactNode }) => (
     className="size-6 md:hidden"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2"
+    strokeWidth="1.6"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -30,7 +30,11 @@ const NAV = [
     label: 'Timer',
     icon: <path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm0-12v4l2.5 2M9.5 2h5" />,
   },
-  { to: '/guides', label: 'Guides', icon: <path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14" /> },
+  {
+    to: '/guides',
+    label: 'Guides',
+    icon: <path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14" />,
+  },
 ]
 
 const FOOTER = [
@@ -70,16 +74,15 @@ export function Layout() {
       <a href="#main" className="btn btn-main sr-only z-30 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
-      <header className="border-b border-line bg-card">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-display text-lg leading-tight font-bold">
-            <img src="/favicon.svg" alt="" className="size-8" />
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" className="inline-flex min-h-11 items-center text-xl font-semibold">
             {SITE_NAME}
           </Link>
           <div className="flex items-center gap-1">
             <nav
               aria-label="Main"
-              className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:p-0"
+              className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:p-0"
             >
               <ul className="grid grid-cols-[1.3fr_1fr_1fr_1fr_1fr] md:flex md:gap-1">
                 {NAV.map(({ to, label, icon }) => (
@@ -87,52 +90,48 @@ export function Layout() {
                     <NavLink
                       to={to}
                       className={({ isActive }) =>
-                        `flex min-h-16 flex-col items-center justify-center text-[0.9375rem] font-semibold md:min-h-11 md:text-base md:rounded-lg md:px-3 ${
-                          isActive ? 'text-ink' : 'text-soft hover:text-ink'
+                        `flex min-h-16 flex-col items-center justify-center text-[0.9375rem] md:min-h-11 md:px-2.5 md:text-base ${
+                          isActive ? 'font-semibold text-accent' : 'text-soft hover:text-ink'
                         }`
                       }
                     >
-                      {({ isActive }) => (
-                        <>
-                          <Icon>{icon}</Icon>
-                          <span className={`border-b-4 md:border-t-4 md:border-t-transparent ${isActive ? 'border-b-mark' : 'border-b-transparent'}`}>
-                            {label}
-                          </span>
-                        </>
-                      )}
+                      <Icon>{icon}</Icon>
+                      <span>{label}</span>
                     </NavLink>
                   </li>
                 ))}
               </ul>
             </nav>
             {status !== 'loading' && (
-              <Link to={status === 'user' ? '/account' : '/login'} className="btn-text">
+              <Link
+                to={status === 'user' ? '/account' : '/login'}
+                className="btn-text text-base text-soft! hover:text-ink!"
+              >
                 {status === 'user' ? 'Account' : 'Log in'}
               </Link>
             )}
-            <button type="button" className="btn-text" onClick={() => setSettingsOpen(true)}>
+            <button
+              type="button"
+              className="btn-text text-base text-soft! hover:text-ink!"
+              onClick={() => setSettingsOpen(true)}
+            >
               Settings
             </button>
           </div>
         </div>
       </header>
 
-      <main
-        id="main"
-        ref={main}
-        tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
-      >
+      <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-7 sm:px-6 sm:py-10">
         {problem && (
-          <p role="alert" className="mb-6 rounded-xl border-2 border-ink bg-card p-4">
+          <p role="alert" className="panel mb-6 p-4">
             {PROBLEMS[problem]}
           </p>
         )}
         {ready && <Outlet />}
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-4 text-base text-soft sm:px-6">
+      <footer className="mt-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-4 text-base text-soft sm:px-6">
           <p>
             {status === 'user'
               ? 'Your plan is saved to your account.'

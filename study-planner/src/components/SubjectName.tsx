@@ -6,7 +6,7 @@ export function SubjectName({ name, colour, className = '' }: { name: string; co
     <span className={`inline-flex min-w-0 items-baseline gap-2 ${className}`}>
       <span
         aria-hidden="true"
-        className="size-3 shrink-0 rounded-[3px]"
+        className="size-2.5 shrink-0 rounded-full"
         style={{ background: `var(--s-${colour})` }}
       />
       <span className="min-w-0 break-words">{name}</span>

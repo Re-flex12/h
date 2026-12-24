@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addDays, formatDate, relativeDay, weekdayOf } from '../domain/dates'
+import { relativeDay, weekdayOf } from '../domain/dates'
 import { findShortfall, isExamClosed } from '../domain/plan'
 import { useAppState } from '../state/store'
 import { formatMinutes } from './format'
@@ -20,7 +20,7 @@ export function Schedule() {
     else if (open.length > 0) message = 'Add topics to your subjects, and your day-by-day schedule will appear here.'
     else if (data.subjects.length > 0)
       message = 'All your exam dates have passed. Add your next exam to start a new schedule.'
-    return <p className="card p-5 text-soft">{message}</p>
+    return <p className="mt-4 text-soft">{message}</p>
   }
 
   const subjects = new Map(data.subjects.map((s) => [s.id, s]))
@@ -31,24 +31,23 @@ export function Schedule() {
 
   return (
     <>
-      <ol className="space-y-3">
+      <ol className="divide-y divide-line">
         {shown.map((date) => {
           const sessions = byDay.get(date) ?? []
           return (
-            <li key={date} className="card p-4">
-              <h3 className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg">
-                <span className={date === today ? 'highlight' : ''}>{relativeDay(date, today)}</span>
+            <li key={date} className="py-4 sm:grid sm:grid-cols-[7rem_1fr] sm:gap-x-4">
+              <div className="flex items-baseline justify-between gap-3 sm:block">
+                <h3 className="text-lg">{relativeDay(date, today)}</h3>
                 {sessions.length > 0 && (
-                  <span className="font-sans text-base font-normal text-soft">
-                    {date <= addDays(today, 1) && `${formatDate(date)} · `}
-                    {formatMinutes(sessions.reduce((sum, s) => sum + s.minutes, 0))} of{' '}
-                    {formatMinutes(data.availability[weekdayOf(date)]!)}
-                  </span>
+                  <p className="text-base text-soft">
+                    {formatMinutes(sessions.reduce((sum, s) => sum + s.minutes, 0))}
+                    <span className="sr-only"> of {formatMinutes(data.availability[weekdayOf(date)]!)} available</span>
+                  </p>
                 )}
-              </h3>
-              <ul>
+              </div>
+              <ul className="mt-1 space-y-2 sm:mt-0">
                 {exams.get(date)?.map((s) => (
-                  <li key={s.id} className="mt-2 font-semibold">
+                  <li key={s.id} className="font-medium">
                     <SubjectName name={`${s.name}: exam or deadline`} colour={s.colour} />
                   </li>
                 ))}
@@ -56,12 +55,9 @@ export function Schedule() {
                   const subject = subjects.get(session.subjectId)!
                   const topic = subject.topics.find((t) => t.id === session.topicId)
                   return (
-                    <li key={session.id} className="mt-2 flex items-baseline justify-between gap-3">
-                      <span className="min-w-0">
-                        <span className="block font-semibold break-words">{topic?.name}</span>
-                        <SubjectName name={subject.name} colour={subject.colour} className="text-base text-soft" />
-                      </span>
-                      <span className="shrink-0 text-base text-soft">{session.minutes} min</span>
+                    <li key={session.id}>
+                      <span className="block break-words">{topic?.name}</span>
+                      <SubjectName name={subject.name} colour={subject.colour} className="text-base text-soft" />
                     </li>
                   )
                 })}
@@ -71,7 +67,7 @@ export function Schedule() {
         })}
       </ol>
       {dates.length > FIRST_DAYS && (
-        <button type="button" className="btn mt-4 w-full" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+        <button type="button" className="btn-text -ml-2" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
           {showAll ? 'Show fewer days' : `Show all ${dates.length} days`}
         </button>
       )}

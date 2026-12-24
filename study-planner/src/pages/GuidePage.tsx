@@ -15,12 +15,12 @@ export function GuidePage() {
         All guides
       </Link>
       <h1 className="mt-2 text-4xl">{guide.title}</h1>
-      <div className="mt-5 text-lg [&_h2]:mt-8 [&_h2]:text-2xl [&_li]:mt-2 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
+      <div className="mt-4 leading-relaxed [&_h2]:mt-8 [&_h2]:text-2xl [&_li]:mt-2 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
         {guide.body}
       </div>
       <div className="mt-10 border-t border-line pt-6">
         <p>{guide.closing}</p>
-        <Link to="/planner" className="btn btn-main mt-4">
+        <Link to="/planner" className="btn mt-4">
           Open the planner
         </Link>
       </div>

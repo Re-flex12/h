@@ -16,8 +16,16 @@ import { loadClock, saveClock } from '../storage/storage'
 
 const MODES: { value: ClockMode; label: string; about: string }[] = [
   { value: 'pomodoro', label: 'Pomodoro', about: 'Switches between focus and rest until you stop it.' },
-  { value: 'countdown', label: 'Countdown', about: 'Counts down to zero from the time you set. Pause it for a break and it times your rest.' },
-  { value: 'stopwatch', label: 'Stopwatch', about: 'Counts up, so you can see how long you spend. Pause it for a break and it times your rest.' },
+  {
+    value: 'countdown',
+    label: 'Countdown',
+    about: 'Counts down to zero from the time you set. Pause it for a break and it times your rest.',
+  },
+  {
+    value: 'stopwatch',
+    label: 'Stopwatch',
+    about: 'Counts up, so you can see how long you spend. Pause it for a break and it times your rest.',
+  },
 ]
 const PRESETS = [
   { focus: 25, rest: 5 },
@@ -94,23 +102,27 @@ export function TimerPage() {
 
   const time = clock.mode === 'stopwatch' ? formatElapsed(reading.ms) : formatClock(reading.ms)
   const label = reading.finished ? "Time's up" : resting ? 'Paused' : PHASE[reading.phase]
-  usePageTitle(clock.run ? (reading.finished ? label : resting ? `Resting ${formatElapsed(rest.current)}` : [time, label].filter(Boolean).join(' ')) : 'Timer')
+  usePageTitle(
+    clock.run
+      ? reading.finished
+        ? label
+        : resting
+          ? `Resting ${formatElapsed(rest.current)}`
+          : [time, label].filter(Boolean).join(' ')
+      : 'Timer',
+  )
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-xl">
       <h1 className="text-4xl">Timer</h1>
-      <p className="mt-2 text-soft">
-        For any kind of studying. To tick off a planned session, use the timer on Today, because this one isn't added to
-        your study time.
-      </p>
 
       <fieldset className="mt-6" disabled={clock.run !== null}>
         <legend className="sr-only">Kind of timer</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="flex gap-6 border-b border-line">
           {MODES.map((m) => (
             <label
               key={m.value}
-              className="btn px-1! has-checked:border-on-mark has-checked:bg-mark has-checked:text-on-mark has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--ring)] has-disabled:cursor-default"
+              className="-mb-px flex min-h-11 items-center border-b-2 border-transparent text-soft has-checked:border-accent has-checked:font-semibold has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-accent has-disabled:cursor-default"
             >
               <input
                 type="radio"
@@ -125,30 +137,26 @@ export function TimerPage() {
         </div>
       </fieldset>
 
-      <div className="mt-4 rounded-xl border-2 border-ink bg-card p-5 sm:p-8">
+      <div className="mt-8">
         {/* Announced when the phase changes, but not every second. */}
-        <p role="status" className="min-h-8 font-display text-2xl font-bold">
+        <p role="status" className="min-h-8 text-2xl">
           {clock.mode === 'pomodoro' && clock.run ? `${label}, round ${reading.round}` : label}
         </p>
         <p
           role="timer"
           aria-label={clock.mode === 'stopwatch' ? 'Time gone' : 'Time left'}
-          className={`my-3 font-display leading-none font-extrabold tabular-nums ${
-            time.length > 5 ? 'text-[clamp(3rem,17vw,7rem)]' : 'text-[clamp(4.5rem,24vw,8rem)]'
+          className={`mt-1 mb-6 leading-none font-light tabular-nums ${
+            time.length > 5 ? 'text-[clamp(3.5rem,19vw,7rem)]' : 'text-[clamp(5rem,28vw,8.5rem)]'
           }`}
         >
           {time}
         </p>
         {resting && (
-          <div className="mb-5 rounded-lg bg-mark-soft px-4 py-3">
-            <p id="rest-label" className="font-semibold">
+          <div className="mb-6">
+            <p id="rest-label" className="text-soft">
               Resting
             </p>
-            <p
-              role="timer"
-              aria-labelledby="rest-label"
-              className="font-display text-4xl leading-tight font-bold tabular-nums"
-            >
+            <p role="timer" aria-labelledby="rest-label" className="text-4xl leading-tight tabular-nums">
               {formatElapsed(rest.current)}
             </p>
           </div>
@@ -162,7 +170,7 @@ export function TimerPage() {
           {!reading.finished && (
             <button
               type="button"
-              className="btn btn-main min-w-32 text-lg"
+              className="btn btn-main min-w-28"
               onClick={() => {
                 prepareSound()
                 update(running ? pauseClock(clock, Date.now()) : startClock(clock, Date.now()))
@@ -184,7 +192,7 @@ export function TimerPage() {
         </div>
       </div>
 
-      <p className="mt-4 text-soft">
+      <p className="mt-8 text-soft">
         {mode.about} {clock.run && 'Reset it to change the settings.'}
       </p>
       {!clock.run && (
@@ -193,12 +201,15 @@ export function TimerPage() {
       <label className="mt-3 flex min-h-11 items-center gap-3">
         <input
           type="checkbox"
-          className="size-5 accent-ink"
+          className="size-5"
           checked={clock.settings.sound}
           onChange={(e) => update({ ...clock, settings: { ...clock.settings, sound: e.target.checked } })}
         />
         Play a sound when time's up
       </label>
+      <p className="mt-6 text-base text-soft">
+        This timer isn't added to your study time. To tick off a planned session, use the one on Today.
+      </p>
     </div>
   )
 }

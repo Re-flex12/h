@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { daysBetween, formatDate, isLocalDate } from '../domain/dates'
 import { sortTodos } from '../domain/todos'
 import type { LocalDate, Todo, TodoList } from '../domain/types'
@@ -42,7 +42,7 @@ export function TaskList({ list, name, empty }: Props) {
   return (
     <div ref={container}>
       {tasks.length > 0 ? (
-        <ul className="mt-1 divide-y divide-line">
+        <ul className="mt-2">
           {tasks.map((task) => {
             const subject = data.subjects.find((s) => s.id === task.subjectId)
             if (editing === task.id) {
@@ -52,6 +52,7 @@ export function TaskList({ list, name, empty }: Props) {
                     name={name}
                     initial={task}
                     onCancel={() => stopEditing(task.id)}
+                    onDelete={() => setDeleting(task)}
                     onSave={(fields) => {
                       setTodos((todos) => todos.map((t) => (t.id === task.id ? { ...t, ...fields } : t)))
                       stopEditing(task.id)
@@ -61,31 +62,25 @@ export function TaskList({ list, name, empty }: Props) {
               )
             }
             return (
-              <li key={task.id} className="relative py-1 pl-4">
-                {/* The subject's colour. Its name is always written below as well. */}
-                {subject && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-2 left-0 w-1.5 rounded-full"
-                    style={{ background: `var(--s-${subject.colour})` }}
-                  />
-                )}
+              <li key={task.id}>
                 <div className="flex items-start justify-between gap-1">
                   <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-start gap-3 py-2">
                     <input
                       type="checkbox"
-                      className="mt-1 size-5 shrink-0 accent-ink"
+                      className="tick mt-1"
+                      // The subject's colour. Its name is always written below as well.
+                      style={subject && ({ '--tick': `var(--s-${subject.colour})` } as CSSProperties)}
                       checked={task.done}
                       aria-describedby={`${task.id}-info`}
                       onChange={() =>
                         setTodos((todos) => todos.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t)))
                       }
                     />
-                    <span className={`min-w-0 break-words ${task.done ? 'text-soft line-through' : 'font-semibold'}`}>
+                    <span className={`min-w-0 break-words ${task.done ? 'text-soft line-through' : ''}`}>
                       {task.text}
                     </span>
                   </label>
-                  <div className="flex shrink-0">
+                  <div className="-mr-2 shrink-0">
                     <button
                       type="button"
                       data-edit={task.id}
@@ -95,21 +90,13 @@ export function TaskList({ list, name, empty }: Props) {
                     >
                       Edit
                     </button>
-                    <button
-                      type="button"
-                      className="btn-text -mr-2 text-base"
-                      aria-label={`Delete ${task.text}`}
-                      onClick={() => setDeleting(task)}
-                    >
-                      Delete
-                    </button>
                   </div>
                 </div>
-                <div id={`${task.id}-info`} className="-mt-1 pb-2 pl-8 text-base text-soft empty:hidden">
+                <div id={`${task.id}-info`} className="-mt-2 pb-2 pl-8 text-base text-soft empty:hidden">
                   {(subject || task.dueDate) && (
                     <p className="flex flex-wrap gap-x-4">
                       {task.dueDate && (
-                        <span className={!task.done && task.dueDate <= today ? 'font-semibold text-ink' : ''}>
+                        <span className={!task.done && task.dueDate <= today ? 'font-medium text-ink' : ''}>
                           {dueText(task.dueDate, today, task.done)}
                         </span>
                       )}
@@ -123,7 +110,7 @@ export function TaskList({ list, name, empty }: Props) {
           })}
         </ul>
       ) : (
-        <p className="mt-1 text-soft">{empty}</p>
+        <p className="mt-3 text-soft">{empty}</p>
       )}
 
       <div className="mt-3">
@@ -164,9 +151,10 @@ interface FormProps {
   initial?: Todo
   onSave: (fields: TaskFields) => void
   onCancel?: () => void
+  onDelete?: () => void
 }
 
-function TaskForm({ name, initial, onSave, onCancel }: FormProps) {
+function TaskForm({ name, initial, onSave, onCancel, onDelete }: FormProps) {
   const { data } = useAppState()
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
@@ -238,13 +226,8 @@ function TaskForm({ name, initial, onSave, onCancel }: FormProps) {
       )}
 
       {!initial && (
-        <button
-          type="button"
-          className="btn-text -ml-2 text-base"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? 'Hide due date, subject and details' : 'Add due date, subject and details'}
+        <button type="button" className="btn-text -ml-2 text-base" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Fewer options' : 'Add date, subject or notes'}
         </button>
       )}
 
@@ -282,7 +265,7 @@ function TaskForm({ name, initial, onSave, onCancel }: FormProps) {
           </div>
           <div className="sm:col-span-2">
             <label htmlFor={`${id}-notes`} className="label">
-              Details <span className="font-normal text-soft">(optional)</span>
+              Notes <span className="font-normal text-soft">(optional)</span>
             </label>
             <textarea
               id={`${id}-notes`}
@@ -294,12 +277,17 @@ function TaskForm({ name, initial, onSave, onCancel }: FormProps) {
             />
           </div>
           <div className="flex flex-wrap gap-3 sm:col-span-2">
-            <button type="submit" className="btn btn-main">
+            <button type="submit" className={initial ? 'btn btn-main' : 'btn'}>
               {initial ? 'Save' : 'Add'} {name}
             </button>
             {onCancel && (
               <button type="button" className="btn" onClick={onCancel}>
                 Cancel
+              </button>
+            )}
+            {onDelete && (
+              <button type="button" className="btn-text sm:ml-auto" onClick={onDelete}>
+                Delete {name}
               </button>
             )}
           </div>
